@@ -130,13 +130,13 @@ describe('GetMedicationDetails Use Case', () => {
                 label: '',
                 barcode13: 0,
                 refundRate: '',
-                price: 0,
+                price: null,
             },
             {
                 label: 'Boîte de 16 comprimés',
                 barcode13: 0,
                 refundRate: '65%',
-                price: 0,
+                price: null,
             },
         ])
     })

@@ -1,10 +1,11 @@
-export type ExternalApiErrorKind = 'TIMEOUT' | 'HTTP_ERROR' | 'NETWORK_ERROR' | 'SCHEMA_ERROR'
+export type ExternalApiErrorKind = 'TIMEOUT' | 'HTTP_ERROR' | 'RATE_LIMITED' | 'NETWORK_ERROR' | 'SCHEMA_ERROR'
 
 export interface ExternalApiErrorMeta {
     httpStatus?: number
     cis?: string
     durationMs?: number
     issues?: string[]
+    retryAfter?: string
 }
 
 export class ExternalApiError extends Error {

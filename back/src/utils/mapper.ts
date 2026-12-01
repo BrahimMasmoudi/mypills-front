@@ -13,7 +13,7 @@ export const toMedicationDto = (data: MedicamentResponse): MedicationDetailDto =
         label: asString(p.libelle),
         barcode13: typeof p.cip13 === 'number' && Number.isFinite(p.cip13) ? p.cip13 : 0,
         refundRate: asString(p.tauxRemboursement),
-        price: typeof p.prix === 'number' && Number.isFinite(p.prix) ? p.prix : 0,
+        price: typeof p.prix === 'number' && Number.isFinite(p.prix) ? p.prix : null,
     }))
 
     return {

@@ -18,10 +18,10 @@
       <div class="pa-6 pb-0 flex-shrink-0 relative-z">
         <v-sheet
           v-if="$device.isMobile"
-          color="grey-lighten-2 mx-auto"
+          color="on-surface"
           height="4"
           width="40"
-          class="rounded-pill mb-6 opacity-50"
+          class="rounded-pill mb-6 mx-auto opacity-25"
         />
 
         <div class="d-flex flex-column align-center text-center mb-6">
@@ -87,14 +87,14 @@
             <div class="d-flex flex-column pt-2">
               <v-card
                 variant="flat"
-                :color="isLongTerm ? 'primary' : 'grey-lighten-4'"
+                :color="isLongTerm ? 'primary' : undefined"
                 class="mb-6 rounded-xl w-full border-premium transition-all cursor-pointer mode-card"
                 :class="{ 'active-mode': isLongTerm }"
                 @click="isLongTerm = !isLongTerm"
               >
                 <div class="pa-5 d-flex align-center justify-space-between">
                   <div class="d-flex align-center">
-                    <v-avatar :color="isLongTerm ? 'white' : 'grey-darken-1'" size="48" class="mr-4 elevation-2">
+                    <v-avatar :color="isLongTerm ? 'white' : 'secondary'" size="48" class="mr-4 elevation-2">
                       <v-icon
                         :icon="isLongTerm ? 'mdi-infinity' : 'mdi-calendar-check'"
                         :color="isLongTerm ? 'primary' : 'white'"
@@ -161,13 +161,18 @@
                   :key="index"
                   class="dose-row d-flex align-center mb-4 pa-4 rounded-xl border-premium bg-white-glass transition-all"
                 >
-                  <v-avatar color="primary-lighten-5" size="40" class="mr-4 font-weight-black text-primary">
+                  <v-avatar
+                    color="primary"
+                    variant="tonal"
+                    size="40"
+                    class="mr-4 font-weight-black text-primary"
+                  >
                     {{ index + 1 }}
                   </v-avatar>
 
                   <MoleculesTimePicker v-model="item.time" class="mr-4 flex-grow-1" />
 
-                  <div class="quantity-control d-flex align-center px-2 py-1 rounded-pill bg-grey-lighten-4">
+                  <div class="quantity-control qty-pill d-flex align-center px-2 py-1 rounded-pill">
                     <v-btn
                       icon="mdi-minus"
                       variant="text"
@@ -213,7 +218,7 @@
                   </div>
 
                   <div
-                    class="mobile-qty-control d-flex align-center rounded-pill bg-primary-lighten-5 px-1 py-1 flex-shrink-0"
+                    class="mobile-qty-control qty-pill-primary d-flex align-center rounded-pill px-1 py-1 flex-shrink-0"
                   >
                     <v-btn
                       icon="mdi-minus"
@@ -250,8 +255,8 @@
               </template>
 
               <v-btn
-                variant="flat"
-                color="primary-lighten-5"
+                variant="tonal"
+                color="primary"
                 prepend-icon="mdi-plus-circle"
                 class="rounded-xl text-capitalize font-weight-bold text-primary py-6 mb-4"
                 block
@@ -277,7 +282,6 @@
           v-if="step === 1"
           variant="outlined"
           size="large"
-          color="grey-darken-1"
           class="flex-grow-1 rounded-xl text-capitalize font-weight-bold border-opacity-25"
           height="54"
           @click="cancelAndClose"
@@ -473,7 +477,7 @@ const cancelAndClose = () => close('canceled')
 
 <style scoped lang="scss">
 .reminder-card {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(var(--v-theme-surface), 0.94) !important;
   backdrop-filter: blur(20px);
   position: relative;
 }
@@ -484,7 +488,7 @@ const cancelAndClose = () => close('canceled')
   right: -100px;
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(var(--v-theme-primary), 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(var(--v-theme-primary), 0.1) 0%, rgba(var(--v-theme-primary), 0) 70%);
   z-index: 0;
   pointer-events: none;
 }
@@ -522,7 +526,7 @@ const cancelAndClose = () => close('canceled')
     border-radius: 16px !important;
 
     &.v-field--focused {
-      background-color: white !important;
+      background-color: rgb(var(--v-theme-surface)) !important;
     }
   }
 }
@@ -538,6 +542,10 @@ const cancelAndClose = () => close('canceled')
 .mode-card {
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
+  &:not(.active-mode) {
+    background: rgba(var(--v-theme-on-surface), 0.05) !important;
+  }
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.1) !important;
@@ -549,8 +557,16 @@ const cancelAndClose = () => close('canceled')
 }
 
 .bg-white-glass {
-  background: rgba(255, 255, 255, 0.6) !important;
+  background: rgba(var(--v-theme-on-surface), 0.04) !important;
   backdrop-filter: blur(10px);
+}
+
+.qty-pill {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+
+.qty-pill-primary {
+  background: rgba(var(--v-theme-primary), 0.12);
 }
 
 .dose-row {
@@ -558,12 +574,12 @@ const cancelAndClose = () => close('canceled')
 
   &:hover {
     border-color: rgb(var(--v-theme-primary)) !important;
-    background: white !important;
+    background: rgba(var(--v-theme-on-surface), 0.08) !important;
   }
 }
 
 .bg-footer-glass {
-  background: rgba(255, 255, 255, 0.4) !important;
+  background: rgba(var(--v-theme-surface), 0.72) !important;
   backdrop-filter: blur(10px);
 }
 
@@ -573,7 +589,7 @@ const cancelAndClose = () => close('canceled')
 
   &:active {
     transform: scale(0.98);
-    background: white !important;
+    background: rgba(var(--v-theme-on-surface), 0.08) !important;
   }
 }
 

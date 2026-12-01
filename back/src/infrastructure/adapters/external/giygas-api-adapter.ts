@@ -6,7 +6,23 @@ import { MedicamentResponse } from '../../../types/medicationApi'
 import { ExternalApiError } from './external-api-error'
 
 export class GiygasApiAdapter implements MedicamentApiGateway {
+    private readonly seenWarnings = new Set<string>()
+
     constructor(private readonly timeoutMs = 5000) {}
+
+    private logWarningHeader(cisValue: string, status: number, warningHeader: string | null): void {
+        const warning = warningHeader?.trim()
+        if (!warning || this.seenWarnings.has(warning)) {
+            return
+        }
+
+        this.seenWarnings.add(warning)
+        logger.warn('External medication API deprecation warning', {
+            cis: cisValue,
+            status,
+            warning,
+        })
+    }
 
     async fetchDetailsByCis(cis: Cis): Promise<MedicamentResponse> {
         const cisValue = cis.getValue()
@@ -14,12 +30,27 @@ export class GiygasApiAdapter implements MedicamentApiGateway {
 
         try {
             const response = await fetch(
-                `https://medicaments-api.giygas.dev/medicament/id/${cisValue}`,
+                `https://medicaments-api.giygas.dev/v1/medicaments/${cisValue}`,
                 { signal: AbortSignal.timeout(this.timeoutMs) }
             )
 
+            this.logWarningHeader(cisValue, response.status, response.headers?.get?.('warning') ?? null)
+
             if (response.status === 404) {
                 throw new Error('NOT_FOUND_IN_DB')
+            }
+
+            if (response.status === 429) {
+                throw new ExternalApiError(
+                    'RATE_LIMITED',
+                    'External medication API returned HTTP 429',
+                    {
+                        httpStatus: 429,
+                        cis: cisValue,
+                        durationMs: Date.now() - startMs,
+                        retryAfter: response.headers?.get?.('retry-after') ?? undefined,
+                    }
+                )
             }
 
             if (!response.ok) {

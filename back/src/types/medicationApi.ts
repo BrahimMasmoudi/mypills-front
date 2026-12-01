@@ -20,7 +20,7 @@ export interface APIPresentation {
     cip13: number
     agreement: string
     tauxRemboursement: string
-    prix: number
+    prix: number | null
 }
 
 export interface MedicamentResponse {

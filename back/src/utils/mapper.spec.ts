@@ -32,6 +32,27 @@ describe('Mapper Utils', () => {
             const result = toMedicationDto(response)
             expect(result.enhancedSurveillance).toBe(true)
         })
+
+        it('should preserve null price when presentation prix is null and numeric price when valid', () => {
+            const response: MedicamentResponse = {
+                ...baseResponse,
+                presentation: [
+                    {
+                        cis: 1, cip7: 1, libelle: 'Boîte de 8 comprimés',
+                        statusAdministratif: '', etatComercialisation: '', dateDeclaration: '',
+                        cip13: 3400935955838, agreement: '', tauxRemboursement: '65 %', prix: null,
+                    },
+                    {
+                        cis: 1, cip7: 2, libelle: 'Boîte de 16 comprimés',
+                        statusAdministratif: '', etatComercialisation: '', dateDeclaration: '',
+                        cip13: 3400935955999, agreement: '', tauxRemboursement: '65 %', prix: 2.18,
+                    },
+                ],
+            }
+            const result = toMedicationDto(response)
+            expect(result.presentations[0].price).toBeNull()
+            expect(result.presentations[1].price).toBe(2.18)
+        })
     })
 
     describe('parseMedicationUnit (via toMedicationDto quantity)', () => {

@@ -32,6 +32,9 @@ export const getMedicationDetails = onCall({ region: 'europe-west3', enforceAppC
             throw new HttpsError('not-found', 'Medication not found in database')
         }
         if (e instanceof ExternalApiError) {
+            if (e.errorKind === 'RATE_LIMITED') {
+                throw new HttpsError('resource-exhausted', 'External medication service rate limited')
+            }
             if (e.errorKind === 'TIMEOUT') {
                 throw new HttpsError('deadline-exceeded', 'External medication service timed out')
             }

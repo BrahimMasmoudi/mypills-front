@@ -107,6 +107,23 @@ describe('HTTPS Functions Entry Point: getMedicationDetails', () => {
         })
     })
 
+    it('should throw resource-exhausted when ExternalApiError is RATE_LIMITED', async () => {
+        const useCaseSpy = GetMedicationDetails.prototype.execute as jest.Mock
+        useCaseSpy.mockRejectedValue(
+            new ExternalApiError('RATE_LIMITED', 'HTTP 429', { httpStatus: 429, cis: '60234100', retryAfter: '5' })
+        )
+
+        const wrapped = testEnv.wrap(functions.getMedicationDetails)
+
+        await expect(wrapped({
+            data: { cip13: '3400934913154' },
+            auth: mockAuth,
+        } as any)).rejects.toMatchObject({
+            code: 'resource-exhausted',
+            message: 'External medication service rate limited',
+        })
+    })
+
     it('should throw unavailable when ExternalApiError is HTTP_ERROR, NETWORK_ERROR, or SCHEMA_ERROR', async () => {
         const useCaseSpy = GetMedicationDetails.prototype.execute as jest.Mock
         useCaseSpy.mockRejectedValue(new ExternalApiError('HTTP_ERROR', 'HTTP 502', { httpStatus: 502 }))

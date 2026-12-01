@@ -28,18 +28,18 @@ MyPills is a medication management PWA built with Nuxt and Firebase to help user
 - **Migrations & Tests:** Fireway, Jest (`ts-jest`), ESLint
 
 ### End-to-End (`e2e/`)
-- **Framework:** Cypress + `cypress-firebase` against local Firebase Emulators (Auth, Firestore, Functions, Storage, Hosting)
+- **Framework:** Cypress + `cypress-firebase` (Chrome against Firebase Staging on PRs, or against local Firebase Emulators locally)
 
 ## 📁 Repository Structure
 
 ```text
 .
-├── back/                 # Firebase Cloud Functions (hexagonal architecture) & Firestore migrations
+├── back/                 # Firebase Cloud Functions (hexagonal architecture), migrations & emulator seed script
 ├── front/                # Nuxt 4 SPA / PWA frontend
 ├── e2e/                  # Cypress E2E test suite & Firebase Emulator runner config
 ├── docs/designs/         # Architecture & hardening design documents
 ├── firebase.json         # Firebase Hosting, Functions, Firestore, Storage, and Emulator configuration
-└── .github/workflows/    # CI/CD pipelines (lint, typecheck, build, unit tests, emulator E2E, deploy)
+└── .github/workflows/    # CI/CD pipelines (PR checks, staging deploy, Chrome staging E2E, production deploy)
 ```
 
 ## 🚀 Installation & Setup
@@ -73,23 +73,29 @@ yarn typecheck   # TypeScript typecheck (tsc --noEmit)
 yarn build       # Compile Cloud Functions to back/lib/
 yarn test        # Offline Jest unit test suite (live API test skipped by default)
 yarn test:live   # Opt-in live check against medicaments-api.giygas.dev (RUN_LIVE_API_TESTS=true)
+yarn seed        # Seed local Firebase Emulators (requires loopback FIRESTORE/AUTH emulator env vars)
 ```
 
-### Frontend (`front/`)
+### Frontend & Local Emulators (`front/`)
 ```bash
 cd front
-yarn lint        # ESLint check
-yarn typecheck   # nuxi prepare && vue-tsc --noEmit
-yarn test        # Vitest unit tests
-NUXT_PUBLIC_USE_EMULATORS=true yarn generate   # Static bundle for local Hosting Emulator
-yarn dev         # Build backend, start emulators, run migrations, and start Nuxt dev server
+yarn lint               # ESLint check
+yarn typecheck          # nuxi prepare && vue-tsc --noEmit
+yarn test               # Vitest unit tests
+yarn emulators:export   # Save current Auth/Firestore/Storage emulator snapshot to ./mydir (--force)
+yarn dev                # Build backend, import ./mydir (if present), migrate, seed, and start Nuxt dev
+yarn kill               # Cleanly terminate lingering emulator/dev ports
 ```
 
-### End-to-End Tests (`e2e/`)
-Build `back` and generate `front` with emulator support first, then run the Cypress suite against Firebase Emulators:
+* **Local persistence safety:** `yarn dev` imports `./mydir` without `--export-on-exit`, so abrupt `Ctrl+C` or `yarn kill` exits do not overwrite `./mydir` with empty collections. Run `yarn emulators:export` while emulators are running to save an updated snapshot intentionally.
+* **Local Auth Emulator sign-in:** `back/scripts/seed-emulator.ts` populates all saved non-E2E Auth Emulator accounts (or creates `dev@mypills.local` / `Local Dev User` if none exist) with valid/expired medications, treatment names (`sicknessName`), and reminders. Click **Sign in with Google** in the UI and choose the seeded account in the Auth Emulator popup.
+
+### End-to-End Tests (`e2e/`) & PR Staging Pipeline
+Build `back` and generate `front` with emulator support first, then run the Cypress suite locally against Firebase Emulators:
 ```bash
 yarn --cwd back build
 NUXT_PUBLIC_USE_EMULATORS=true yarn --cwd front generate
 yarn --cwd e2e typecheck
 FUNCTIONS_DISCOVERY_TIMEOUT=60 yarn --cwd e2e firebase emulators:exec --only auth,firestore,functions,storage,hosting "yarn cy:run:local"
 ```
+Same-repository pull requests (and `workflow_dispatch` runs) automatically trigger `.github/workflows/firebase-hosting-pull-request.yml`, which runs `install` and secret-free `test` checks first, deploys to `my-pills-staging-460b5` in `deploy`, and verifies `https://my-pills-staging-460b5.web.app/` with Chrome Cypress in a separately retryable `e2e-test` job under non-canceling workflow concurrency (`firebase-staging-pipeline`).

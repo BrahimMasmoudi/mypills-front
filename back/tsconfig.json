@@ -14,7 +14,8 @@
   "compileOnSave": true,
   "include": [
     "src",
-    "migrations"
+    "migrations",
+    "scripts"
   ],
   "exclude": [
     "node_modules",

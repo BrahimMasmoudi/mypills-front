@@ -50,7 +50,7 @@ describe('GiygasApiAdapter (mocked)', () => {
 
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(200, payload, { headers: { 'content-type': 'application/json' } })
 
         const result = await adapter.fetchDetailsByCis(TEST_CIS)
@@ -70,7 +70,7 @@ describe('GiygasApiAdapter (mocked)', () => {
 
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(200, payload, { headers: { 'content-type': 'application/json' } })
 
         const result = await adapter.fetchDetailsByCis(TEST_CIS)
@@ -89,7 +89,7 @@ describe('GiygasApiAdapter (mocked)', () => {
         jest.spyOn(logger, 'error').mockImplementation(() => undefined)
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(200, { cis: 60234100, elementPharmaceutique: '   ' }, { headers: { 'content-type': 'application/json' } })
 
         await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toMatchObject({
@@ -102,7 +102,7 @@ describe('GiygasApiAdapter (mocked)', () => {
         jest.spyOn(logger, 'error').mockImplementation(() => undefined)
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(200, 'not-json{{{', { headers: { 'content-type': 'application/json' } })
 
         await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toMatchObject({
@@ -114,7 +114,7 @@ describe('GiygasApiAdapter (mocked)', () => {
     it('throws NOT_FOUND_IN_DB on HTTP 404', async () => {
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(404, { error: 'Not Found' }, { headers: { 'content-type': 'application/json' } })
 
         await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toThrow('NOT_FOUND_IN_DB')
@@ -124,7 +124,7 @@ describe('GiygasApiAdapter (mocked)', () => {
         jest.spyOn(logger, 'error').mockImplementation(() => undefined)
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(500, { error: 'Internal Server Error' }, { headers: { 'content-type': 'application/json' } })
 
         const promise = adapter.fetchDetailsByCis(TEST_CIS)
@@ -139,7 +139,7 @@ describe('GiygasApiAdapter (mocked)', () => {
         jest.spyOn(logger, 'error').mockImplementation(() => undefined)
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .replyWithError(new Error('ECONNRESET'))
 
         await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toMatchObject({
@@ -152,13 +152,107 @@ describe('GiygasApiAdapter (mocked)', () => {
         jest.spyOn(logger, 'error').mockImplementation(() => undefined)
         mockAgent
             .get(ORIGIN)
-            .intercept({ path: '/medicament/id/60234100', method: 'GET' })
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
             .reply(200, { elementPharmaceutique: 'Too late' }, { headers: { 'content-type': 'application/json' } })
             .delay(150)
 
         await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toMatchObject({
             name: 'ExternalApiError',
             errorKind: 'TIMEOUT',
+        })
+    })
+
+    it('accepts presentation with prix: null on /v1/ and deduplicates warning header logs per instance', async () => {
+        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined)
+        const payload = {
+            cis: 60234100,
+            elementPharmaceutique: 'DOLIPRANE 1000 mg, comprimé',
+            composition: [],
+            presentation: [{
+                cis: 60234100,
+                cip7: 3595583,
+                libelle: 'plaquette(s) thermoformée(s) PVC aluminium de 8 comprimé(s)',
+                statusAdministratif: 'Autorisation active',
+                etatComercialisation: 'Déclaration de commercialisation',
+                dateDeclaration: '01/01/2020',
+                cip13: 3400935955838,
+                agreement: 'oui',
+                tauxRemboursement: '65 %',
+                prix: null,
+            }],
+        }
+
+        const pool = mockAgent.get(ORIGIN)
+        pool.intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
+            .reply(200, payload, {
+                headers: {
+                    'content-type': 'application/json',
+                    'warning': '299 - "Field prix will become null after 2026-12-31"',
+                },
+            })
+        pool.intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
+            .reply(200, payload, {
+                headers: {
+                    'content-type': 'application/json',
+                    'warning': '299 - "Field prix will become null after 2026-12-31"',
+                },
+            })
+
+        const first = await adapter.fetchDetailsByCis(TEST_CIS)
+        const second = await adapter.fetchDetailsByCis(TEST_CIS)
+
+        expect(first.presentation[0].prix).toBeNull()
+        expect(second.presentation[0].prix).toBeNull()
+        expect(warnSpy).toHaveBeenCalledTimes(1)
+        expect(warnSpy).toHaveBeenCalledWith(
+            'External medication API deprecation warning',
+            expect.objectContaining({
+                cis: '60234100',
+                status: 200,
+                warning: '299 - "Field prix will become null after 2026-12-31"',
+            })
+        )
+    })
+
+    it('throws ExternalApiError RATE_LIMITED without retries on HTTP 429', async () => {
+        jest.spyOn(logger, 'error').mockImplementation(() => undefined)
+        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined)
+
+        mockAgent
+            .get(ORIGIN)
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
+            .reply(429, { error: 'Too Many Requests' }, {
+                headers: {
+                    'content-type': 'application/json',
+                    'retry-after': '10',
+                    'warning': '299 - "Rate limit notice"',
+                },
+            })
+
+        const promise = adapter.fetchDetailsByCis(TEST_CIS)
+        await expect(promise).rejects.toBeInstanceOf(ExternalApiError)
+        await expect(promise).rejects.toMatchObject({
+            errorKind: 'RATE_LIMITED',
+            meta: expect.objectContaining({
+                httpStatus: 429,
+                cis: '60234100',
+                retryAfter: '10',
+            }),
+        })
+        expect(warnSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('throws ExternalApiError HTTP_ERROR on HTTP 410 Gone', async () => {
+        jest.spyOn(logger, 'error').mockImplementation(() => undefined)
+        mockAgent
+            .get(ORIGIN)
+            .intercept({ path: '/v1/medicaments/60234100', method: 'GET' })
+            .reply(410, { error: 'Gone' }, { headers: { 'content-type': 'application/json' } })
+
+        await expect(adapter.fetchDetailsByCis(TEST_CIS)).rejects.toMatchObject({
+            name: 'ExternalApiError',
+            errorKind: 'HTTP_ERROR',
+            meta: expect.objectContaining({ httpStatus: 410, cis: '60234100' }),
         })
     })
 })
