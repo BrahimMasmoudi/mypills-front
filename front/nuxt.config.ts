@@ -128,7 +128,12 @@ export default defineNuxtConfig({
                 propsDestructure: true,
             },
         },
-        plugins: [vueI18n({ defaultSFCLang: 'yaml' }),]
+        plugins: [
+            vueI18n({
+                defaultSFCLang: 'yaml',
+                include: [path.resolve(__dirname, 'app/locales/**')],
+            }),
+        ]
     },
     vuetify: {
         vuetifyOptions: {

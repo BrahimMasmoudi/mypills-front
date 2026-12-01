@@ -1,13 +1,10 @@
 <template>
-  <TemplatesPills
-    :medications="medications ?? []"
-    :medication-loading="isLoading"
+  <TemplatesPills :medications="medications ?? []" :medication-loading="isLoading"
     @decrement-pills="(med, amount, done) => decrementPills(med, amount, done)"
     @increment-pills="(med, amount, done) => incrementPills(med, amount, done)"
     @delete-pills="(med, done) => deletePills(med, done)"
     @update-medication-name="(med, name, done) => updateMedicationName(med, name, done)"
-    @create-medication="createMedication"
-  />
+    @create-medication="createMedication" />
 </template>
 
 <script setup lang="ts">
@@ -28,7 +25,6 @@ const createMedication = async (medication: Medication) => {
 }
 
 const incrementPills = async (medication: Medication, amount: number, done: () => void) => {
-  console.log('incrementPills', medication, amount)
   try {
     await medicationStore.incrementPills(medication, amount)
   } finally {

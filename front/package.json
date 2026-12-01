@@ -1,6 +1,7 @@
 {
   "name": "myefficiency-front",
   "private": true,
+  "type": "module",
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -31,7 +32,7 @@
     "firebase-tools": "14.26.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "nuxt": "4.4.2",
+    "nuxt": "4.7.1",
     "sass": "1.94.2",
     "typescript": "5.9.3",
     "vitest": "^3.0.0",
