@@ -47,6 +47,13 @@ Cypress.on('window:before:load', (win) => {
     }
 })
 
+Cypress.on('uncaught:exception', (err) => {
+    // Benign Chromium/Vuetify layout notification during dynamic resizing
+    if (err.message.includes('ResizeObserver loop')) {
+        return false
+    }
+})
+
 
 export const testEmail = 'test.test@test.com'
 export const testUid = 'test-user-123'
