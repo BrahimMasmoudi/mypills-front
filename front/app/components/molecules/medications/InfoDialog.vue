@@ -5,24 +5,24 @@
     :persistent="isPersistent"
     :scrim="scrim"
   >
-    <v-card class="rounded-xl overflow-hidden elevation-24 border-0">
-
+    <v-card class="rounded-xl overflow-hidden elevation-24 border-0 d-flex flex-column info-dialog-card">
       <v-sheet
         :color="$colorMode.value === 'dark' ? 'surface' : 'primary'"
-        class="pt-4 pl-4 pr-0 pb-12 text-white position-relative"
+        class="pt-4 pl-4 pr-0 pb-10 text-white position-relative overflow-hidden flex-shrink-0"
       >
-        <div class="d-flex justify-space-between align-start z-index-2 position-relative">
-          <div class="w-100 d-flex flex-column">
-            <div class="d-flex align-center justify-space-between">
-              <div class="text-overline opacity-80 mb-1 mt-1">{{ data.details?.company }}</div>
-              <v-btn
-                icon="mdi-close"
-                variant="text"
-                color="white"
-                @click="close"
-              />
-            </div>
-            <h2 class="text-h5 font-weight-black leading-tight mt-2 pr-4">
+        <div class="d-flex flex-column z-index-2 position-relative">
+          <div class="d-flex align-center justify-space-between">
+            <div class="text-overline opacity-80 mb-1 mt-1 pr-2 med-title">{{ data.details?.company }}</div>
+            <v-btn
+              icon="mdi-close"
+              variant="text"
+              color="white"
+              class="flex-shrink-0"
+              @click="handleClose"
+            />
+          </div>
+          <div class="header-title-scroll pr-4 mt-1">
+            <h2 class="text-h5 font-weight-black leading-tight med-title">
               {{ data.name }}
             </h2>
           </div>
@@ -34,7 +34,7 @@
         />
       </v-sheet>
 
-      <v-card-text class="pa-6 pb-0 bg-surface content-sheet">
+      <v-card-text class="pa-6 pb-0 bg-surface content-sheet flex-grow-1 dialog-scroll-body">
         <v-card variant="flat" class="rounded-lg border mb-6 pa-4">
           <div class="text-subtitle-2 font-weight-bold text-primary mb-3 d-flex align-center">
             <v-icon icon="mdi-molecule" class="mr-2" size="20"/>
@@ -119,12 +119,12 @@
             </div>
           </div>
           <div class="text-right">
-            <div class="text-h5 font-weight-black">{{ mainPresentation.price }} €</div>
+            <div class="text-h5 font-weight-black">{{ mainPresentation.price != null ? `${mainPresentation.price} €` : '_' }}</div>
           </div>
         </div>
       </v-card-text>
 
-      <v-card-actions class="pa-6 pt-2 bg-surface">
+      <v-card-actions class="pa-6 pt-2 bg-surface flex-shrink-0">
         <v-btn
           block
           color="primary"
@@ -173,6 +173,31 @@ const getTranslatedForm = (count: number, form?: string) => {
 </script>
 
 <style scoped>
+.info-dialog-card {
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
+.dialog-scroll-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.header-title-scroll {
+  max-height: 22vh;
+  max-height: 22dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.med-title {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .capitalize {
   text-transform: capitalize;
 }

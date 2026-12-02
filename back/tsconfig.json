@@ -13,11 +13,12 @@
   },
   "compileOnSave": true,
   "include": [
-    "src"
+    "src",
+    "migrations",
+    "scripts"
   ],
   "exclude": [
     "node_modules",
-    "migrations",
     "lib"
   ]
 }

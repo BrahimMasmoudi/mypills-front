@@ -16,7 +16,7 @@ export interface MedicationDetailDto {
         label: string
         barcode13: number
         refundRate: string
-        price: number
+        price: number | null
     }[]
     quantity: number
 }

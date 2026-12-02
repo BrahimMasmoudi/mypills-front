@@ -3,6 +3,7 @@ import { plugin as cypressFirebasePlugin } from 'cypress-firebase'
 import admin from 'firebase-admin'
 
 export default defineConfig({
+    allowCypressEnv: false,
     e2e: {
         baseUrl: process.env.CYPRESS_BASE_URL ?? 'http://localhost:3000',
         supportFile: './support/e2e.ts',
@@ -12,7 +13,7 @@ export default defineConfig({
         experimentalMemoryManagement: true,
         screenshotOnRunFailure: true,
         defaultCommandTimeout: 30000,
-        video: true,
+        video: false,
         env: {
             GCLOUD_PROJECT: 'my-pills-staging-460b5',
             FIREBASE_APPCHECK_DEBUG_TOKEN: process.env.CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN
@@ -24,9 +25,13 @@ export default defineConfig({
             if (isLocal) {
                 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'
                 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+                process.env.FIREBASE_STORAGE_EMULATOR_HOST = '127.0.0.1:9199'
+                process.env.STORAGE_EMULATOR_HOST = 'http://127.0.0.1:9199'
             } else {
                 delete process.env.FIREBASE_AUTH_EMULATOR_HOST
                 delete process.env.FIRESTORE_EMULATOR_HOST
+                delete process.env.FIREBASE_STORAGE_EMULATOR_HOST
+                delete process.env.STORAGE_EMULATOR_HOST
             }
 
             process.env.GCLOUD_PROJECT = projectId
