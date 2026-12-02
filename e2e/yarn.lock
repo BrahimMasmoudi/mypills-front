@@ -2060,10 +2060,10 @@ csv-parse@^5.0.4:
   resolved "https://registry.yarnpkg.com/csv-parse/-/csv-parse-5.6.0.tgz#219beace2a3e9f28929999d2aa417d3fb3071c7f"
   integrity sha512-l3nz3euub2QMg5ouu5U09Ew9Wf6/wQ8I++ch1loQ0ljmzhmfZYrH9fflS22i/PQEvsPvxCwxgz5q7UB8K1JO4Q==
 
-cypress-firebase@4.2.2:
-  version "4.2.2"
-  resolved "https://registry.yarnpkg.com/cypress-firebase/-/cypress-firebase-4.2.2.tgz#edabcd312fd9bafe12a8693a4f0db63cdf4d1441"
-  integrity sha512-IBRCrPmg02GwGrbCV6JJ7NwCfxHTFg3r5/dMehALFMEdkKXYHCKc2/EW2BHOS21UMZsahgIecdmaUMhXf6mhkg==
+cypress-firebase@4.6.0:
+  version "4.6.0"
+  resolved "https://registry.yarnpkg.com/cypress-firebase/-/cypress-firebase-4.6.0.tgz#bfa8ab90f025a99b68982db9c9ce5118a649a425"
+  integrity sha512-oe5I+sGjjHNo6zJ5r9mL6yBa9kN2nGAFMuQJNniIzWM9PkFEvLC70IggzkpnsaUCLZUiuBXXJ2MDQhkMFr06MA==
 
 cypress@15.21.2:
   version "15.21.2"

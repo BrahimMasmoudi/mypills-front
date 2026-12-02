@@ -3,6 +3,7 @@ import { plugin as cypressFirebasePlugin } from 'cypress-firebase'
 import admin from 'firebase-admin'
 
 export default defineConfig({
+    allowCypressEnv: false,
     e2e: {
         baseUrl: process.env.CYPRESS_BASE_URL ?? 'http://localhost:3000',
         supportFile: './support/e2e.ts',

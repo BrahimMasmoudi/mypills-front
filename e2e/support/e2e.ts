@@ -39,11 +39,12 @@ if (isLocal) {
 
 attachCustomCommands({ Cypress, cy, firebase })
 
+let appCheckDebugToken: string | undefined
+
 Cypress.on('window:before:load', (win) => {
     // Inject the App Check debug token for staging/CI from environment
-    const debugToken = Cypress.env('FIREBASE_APPCHECK_DEBUG_TOKEN')
-    if (debugToken) {
-        (win as any).FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken
+    if (appCheckDebugToken) {
+        (win as any).FIREBASE_APPCHECK_DEBUG_TOKEN = appCheckDebugToken
     }
 })
 
@@ -92,5 +93,8 @@ Cypress.Commands.add('setupTestUser', () => {
 })
 
 beforeEach(() => {
+    cy.env(['FIREBASE_APPCHECK_DEBUG_TOKEN']).then(({ FIREBASE_APPCHECK_DEBUG_TOKEN }) => {
+        appCheckDebugToken = FIREBASE_APPCHECK_DEBUG_TOKEN as string | undefined
+    })
     cy.setupTestUser()
 })
