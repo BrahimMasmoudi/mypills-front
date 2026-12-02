@@ -13,7 +13,7 @@ export default defineConfig({
         experimentalMemoryManagement: true,
         screenshotOnRunFailure: true,
         defaultCommandTimeout: 30000,
-        video: true,
+        video: false,
         env: {
             GCLOUD_PROJECT: 'my-pills-staging-460b5',
             FIREBASE_APPCHECK_DEBUG_TOKEN: process.env.CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN

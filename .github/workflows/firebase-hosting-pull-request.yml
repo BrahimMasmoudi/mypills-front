@@ -204,16 +204,14 @@ jobs:
           CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN }}
         with:
           working-directory: e2e
-          browser: chrome
+          browser: electron
           install-command: yarn cypress install
-          summary-title: 'Chrome Staging E2E'
+          summary-title: 'Electron Staging E2E'
 
       - name: Upload Cypress artifacts
         uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: cypress-results
-          path: |
-            ${{ github.workspace }}/e2e/cypress/screenshots
-            ${{ github.workspace }}/e2e/cypress/videos
+          path: ${{ github.workspace }}/e2e/cypress/screenshots
           if-no-files-found: warn

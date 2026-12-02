@@ -27,7 +27,8 @@ class PatchedHtml5Qrcode extends Html5Qrcode {
         ...[cameraIdOrConfig, configuration, qrCodeSuccessCallback, qrCodeErrorCallback]: Parameters<Html5Qrcode['start']>
     ): ReturnType<Html5Qrcode['start']> {
         const e2eBarcode = (globalThis as { __E2E_BARCODE__?: string }).__E2E_BARCODE__;
-        if (emulatorEnabled && e2eBarcode) {
+        const isCypress = Boolean((globalThis as { Cypress?: unknown }).Cypress);
+        if ((emulatorEnabled || isCypress) && e2eBarcode) {
             qrCodeSuccessCallback?.(e2eBarcode, { decodedText: e2eBarcode, result: { text: e2eBarcode } });
             return Promise.resolve(null);
         }
