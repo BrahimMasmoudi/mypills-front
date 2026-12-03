@@ -7,6 +7,10 @@ export class ScheduleExecution implements ScheduleReminderExecutionUseCase {
     }
 
     async execute(reminder: Reminder): Promise<void> {
+        if (reminder.scheduledTime.getTime() <= Date.now()) {
+            return
+        }
+
         await this.scheduler.scheduleNotificationTask(
             reminder.reminderId,
             reminder.scheduledTime,
