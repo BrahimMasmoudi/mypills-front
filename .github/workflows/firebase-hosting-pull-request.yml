@@ -1,23 +1,13 @@
 name: Verify, Deploy Staging & E2E on PR
 on:
   pull_request:
-  pull_request_target:
   workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: >-
-    ${{
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository))
-      && 'firebase-staging-pipeline'
-      || (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-      && format('fork-{0}', github.ref)
-      || format('noop-{0}-{1}', github.event_name, github.run_id))
-    }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && 'firebase-staging-pipeline' || format('fork-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
@@ -28,15 +18,9 @@ permissions:
 jobs:
   # JOB 1: Install Dependencies (secret-free)
   install:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]') ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -67,8 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -118,19 +100,14 @@ jobs:
       - name: Typecheck E2E
         run: yarn --cwd e2e typecheck
 
-  # JOB 3: Deploy Staging Build & Migrations (same-repo PRs, Dependabot pull_request_target & workflow_dispatch)
+  # JOB 3: Deploy Staging Build & Migrations (same-repo PRs & workflow_dispatch only)
   deploy:
     needs: test
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -199,16 +176,11 @@ jobs:
   # JOB 4: Chrome E2E Verification Against Deployed Staging (separately retryable)
   e2e-test:
     needs: deploy
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -251,31 +223,3 @@ jobs:
           name: cypress-results
           path: ${{ github.workspace }}/e2e/cypress/screenshots
           if-no-files-found: warn
-
-  # JOB 5: Auto-merge eligible Dependabot minor/patch PRs after staging deploy & E2E pass
-  auto-merge:
-    needs: [install, test, deploy, e2e-test]
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    permissions:
-      contents: write
-      pull-requests: write
-    runs-on: ubuntu-latest
-    steps:
-      - name: Fetch Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Squash-merge minor/patch PR
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: |
-          gh pr review --approve "$PR_URL" || true
-          gh pr merge --squash --delete-branch "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
