@@ -6,6 +6,7 @@ export class FirebaseFcmAdapter implements NotificationGateway {
         await getMessaging().send({
             token,
             data: {
+                type: 'reminder',
                 medName: medName,
                 medicationId: medicationId,
                 quantity: quantity,

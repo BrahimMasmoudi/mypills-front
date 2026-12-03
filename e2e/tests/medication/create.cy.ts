@@ -1,6 +1,6 @@
 describe('Medication Management', () => {
     it('should create a new medication successfully', () => {
-        cy.visit('/')
+        cy.visit('/medications')
         cy.get('.v-fab__container > .v-btn', { timeout: 15000 }).should('be.visible').click()
         cy.get('[data-cy="add-medication-button"]').click()
 

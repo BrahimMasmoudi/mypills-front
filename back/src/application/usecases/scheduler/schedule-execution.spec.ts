@@ -15,8 +15,9 @@ describe('ScheduleExecution Use Case', () => {
         useCase = new ScheduleExecution(mockScheduler)
     })
 
-    it('should call the scheduler with correctly mapped data from the reminder', async () => {
+    it('should call the scheduler with correctly mapped data from a future reminder', async () => {
         // Arrange
+        const futureDate = new Date(Date.now() + 60_000)
         const mockReminder: Reminder = {
             sicknessName: 'sickness',
             reminderId: 'rem-abc',
@@ -24,7 +25,7 @@ describe('ScheduleExecution Use Case', () => {
             medName: 'Doliprane',
             medicationId: 'med-123',
             quantity: 2, // Number input
-            scheduledTime: new Date('2026-01-20T10:00:00Z'),
+            scheduledTime: futureDate,
             status: 'pending',
         }
 
@@ -46,6 +47,23 @@ describe('ScheduleExecution Use Case', () => {
         expect(mockScheduler.scheduleNotificationTask).toHaveBeenCalledTimes(1)
     })
 
+    it('should skip scheduling when scheduledTime is in the past or present', async () => {
+        const pastReminder: Reminder = {
+            sicknessName: 'sickness',
+            reminderId: 'rem-past',
+            userId: 'user-123',
+            medName: 'Doliprane',
+            medicationId: 'med-123',
+            quantity: 1,
+            scheduledTime: new Date(Date.now() - 60_000),
+            status: 'pending',
+        }
+
+        await useCase.execute(pastReminder)
+
+        expect(mockScheduler.scheduleNotificationTask).not.toHaveBeenCalled()
+    })
+
     it('should propagate errors if the scheduler fails', async () => {
         // Arrange
         mockScheduler.scheduleNotificationTask.mockRejectedValue(new Error('GCP Queue Error'))
@@ -57,7 +75,7 @@ describe('ScheduleExecution Use Case', () => {
             medName: 'Doliprane',
             medicationId: 'med-123',
             quantity: 1,
-            scheduledTime: new Date(),
+            scheduledTime: new Date(Date.now() + 60_000),
             status: 'pending',
         }
 

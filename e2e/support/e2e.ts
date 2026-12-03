@@ -85,7 +85,7 @@ Cypress.Commands.add('setupTestUser', () => {
 
         // 4. Proceed with login
         cy.login(testUid)
-        cy.visit('/')
+        cy.visit('/medications')
     })
 
     cy.setCookie('notification_guide_seen', 'true')

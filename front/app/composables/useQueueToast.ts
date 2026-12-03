@@ -1,4 +1,4 @@
-export type QueueToastType = 'success' | 'error' | 'canceled'
+export type QueueToastType = 'success' | 'error' | 'canceled' | 'warning' | 'info'
 
 export interface ToastItem {
     id: number

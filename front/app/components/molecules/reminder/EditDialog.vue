@@ -175,7 +175,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { isSameDay, isAfter } from 'date-fns'
+import { isSameDay, isAfter, isBefore, startOfDay } from 'date-fns'
 import type { Medication } from '~/types/medication'
 import type { Reminder, ReminderGroup } from '~/types/reminder'
 import { enUS, fr } from 'date-fns/locale'
@@ -200,16 +200,24 @@ const { close, updateReminder, validMedications, reminders, item } = defineProps
 const isActive = ref(true)
 const loading = ref(false)
 
+const today = startOfDay(new Date())
+const clampToToday = (date: Date | string) => {
+  const parsed = new Date(date)
+  return isBefore(startOfDay(parsed), today) ? new Date() : parsed
+}
+
 const form = ref({
   sicknessName: item.sicknessName,
   medications: item.medications.map(med => {
     // Find matching medication object to get the full object (including ID)
     const fullMedObject = validMedications.find(m => m.name === med.name) || { name: med.name } as Medication
-    
+    const clampedStart = clampToToday(item.startDate)
+    const clampedEnd = clampToToday(item.endDate)
+
     return {
       medication: fullMedObject,
-      startDate: new Date(item.startDate),
-      endDate: new Date(item.endDate),
+      startDate: clampedStart,
+      endDate: isBefore(clampedEnd, clampedStart) ? new Date(clampedStart) : clampedEnd,
       doses: [...med.doses.map(d => ({ ...d }))],
       dateMenu: false,
     }

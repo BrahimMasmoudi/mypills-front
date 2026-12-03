@@ -276,7 +276,8 @@
   },
   "notification": {
     "title": "L'heure de prendre vos medicaments !",
-    "body": "Prenez {quantity}x {medName}"
+    "body": "Prenez {quantity}x {medName}",
+    "view": "Voir"
   },
   "sort": {
     "label": "Trier",
