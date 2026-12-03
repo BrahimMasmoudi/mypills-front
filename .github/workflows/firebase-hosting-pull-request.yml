@@ -7,7 +7,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && 'firebase-staging-pipeline' || format('fork-{0}', github.ref) }}
+  group: ${{ (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]') && format('dependabot-{0}', github.ref) || ((github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && 'firebase-staging-pipeline' || format('fork-{0}', github.ref)) }}
   cancel-in-progress: false
 
 permissions:
@@ -100,10 +100,13 @@ jobs:
       - name: Typecheck E2E
         run: yarn --cwd e2e typecheck
 
-  # JOB 3: Deploy Staging Build & Migrations (same-repo PRs & workflow_dispatch only)
+  # JOB 3: Deploy Staging Build & Migrations (same-repo non-Dependabot PRs & workflow_dispatch only)
   deploy:
     needs: test
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -176,7 +179,10 @@ jobs:
   # JOB 4: Chrome E2E Verification Against Deployed Staging (separately retryable)
   e2e-test:
     needs: deploy
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     environment: staging
     steps:
