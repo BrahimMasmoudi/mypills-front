@@ -202,6 +202,8 @@ jobs:
           CYPRESS_FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_PILLS_STAGING_460b5 }}
           SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_PILLS_STAGING_460b5 }}
           CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.CYPRESS_FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          ELECTRON_EXTRA_LAUNCH_ARGS: --disable-dev-shm-usage --disable-gpu --no-sandbox --js-flags=--max-old-space-size=3500 --disable-renderer-backgrounding --disable-background-timer-throttling
+          NODE_OPTIONS: --max-old-space-size=4096
         with:
           working-directory: e2e
           browser: electron
