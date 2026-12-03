@@ -1,6 +1,5 @@
 import { MigrateOptions } from 'fireway'
 import { BigBatch } from '@qualdesk/firestore-big-batch'
-import { Timestamp } from 'firebase-admin/firestore'
 
 export const description = 'Backfill unified MedicationStatus ("valid" | "expired") on medications without removing legacy expired field'
 
@@ -15,7 +14,7 @@ export async function migrate({ firestore }: MigrateOptions) {
 
     const batch = new BigBatch({ firestore })
     let count = 0
-    const now = Timestamp.now()
+    const now = new Date()
 
     snapshot.docs.forEach((doc) => {
         const data = doc.data() as { status?: string, expired?: boolean }
