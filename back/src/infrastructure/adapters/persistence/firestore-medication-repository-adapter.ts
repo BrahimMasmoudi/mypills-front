@@ -16,7 +16,7 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
         this.tunisianMedicationCollection = this.connector.collection('tunisian_meds')
     }
 
-    private async getSecureDocRef(medicationId: string, auth: AuthData) {
+    private async getSecureDocRef(medicationId: string, auth: AuthData, rejectDisabled = true) {
         const docRef = this.collection.doc(medicationId)
         const doc = await docRef.get()
 
@@ -24,16 +24,23 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
             throw new HttpsError('not-found', 'Medication not found.')
         }
 
-        if (doc.data()?.uid !== auth.uid) {
+        const data = doc.data()
+        if (data?.uid !== auth.uid) {
             throw new HttpsError('permission-denied', 'You do not own this medication.')
+        }
+
+        if (rejectDisabled && data?.status === 'disabled') {
+            throw new HttpsError('failed-precondition', 'Cannot modify a deleted medication.')
         }
 
         return docRef
     }
 
     async create(medication: Medication, auth: AuthData): Promise<void> {
+        const status = medication.status ?? ((medication as { expired?: boolean }).expired ? 'expired' : 'valid')
         await this.collection.doc(medication.medicationId).set({
             ...medication,
+            status,
             uid: auth.uid,
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -85,6 +92,9 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
             if (data.uid !== auth.uid) {
                 throw new HttpsError('permission-denied', 'You do not own this medication.')
             }
+            if (data.status === 'disabled') {
+                throw new HttpsError('failed-precondition', 'Cannot modify a deleted medication.')
+            }
 
             const previousQuantity = Number(data.quantity) || 0
             const newQuantity = Math.max(0, previousQuantity - amount)
@@ -97,8 +107,13 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
     }
 
     async delete(medication: Medication, auth: AuthData): Promise<void> {
-        const docRef = await this.getSecureDocRef(medication.medicationId, auth)
-        await docRef.delete()
+        const docRef = await this.getSecureDocRef(medication.medicationId, auth, false)
+        const now = new Date()
+        await docRef.update({
+            status: 'disabled',
+            deletedAt: now,
+            updatedAt: now,
+        })
     }
 
     async update<K extends keyof Medication>(
@@ -134,12 +149,20 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
 
                 if (snapshot.empty) continue
 
+                let batchUpdated = 0
                 snapshot.docs.forEach((doc) => {
-                    batch.update(doc.ref, { expired: true, updatedAt: new Date() })
+                    const data = typeof doc.data === 'function' ? (doc.data() as Partial<Medication> | undefined) : undefined
+                    if (data && data.status !== 'valid') {
+                        return
+                    }
+                    batch.update(doc.ref, { status: 'expired', updatedAt: new Date() })
+                    batchUpdated++
                 })
 
-                await batch.commit()
-                totalUpdated += snapshot.size
+                if (batchUpdated > 0) {
+                    await batch.commit()
+                    totalUpdated += batchUpdated
+                }
             }
             return { updated: totalUpdated }
         } catch (error) {
@@ -151,6 +174,7 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
     async list(auth: AuthData): Promise<Medication[]> {
         const snapshot = await this.collection
             .where('uid', '==', auth.uid)
+            .where('status', 'in', ['valid', 'expired'])
             .get()
 
         return snapshot.docs.map((doc) => doc.data() as Medication)

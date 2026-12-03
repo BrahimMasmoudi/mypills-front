@@ -523,7 +523,7 @@ const { close, createMedication, userUid, email, medications, selectedCountry } 
 const medication = ref<Omit<Medication, 'name'> & { name: string | null }>({
   expiryDate: new Date(),
   uid: userUid,
-  expired: false,
+  status: 'valid',
   quantity: 1,
   unitsPerBox: 1,
   numberOfBoxes: 1,

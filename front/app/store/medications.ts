@@ -67,6 +67,7 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
         sourceQuery.value = query(
             collection(firestore, 'medications'),
             where('email', '==', user.email),
+            where('status', 'in', ['valid', 'expired']),
             orderBy('createdAt', 'desc')
         )
         
@@ -143,7 +144,7 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
     const checkAndUpdateExpiredMedications = async (list: Medication[]) => {
         const now = new Date()
         const expiredIds = list
-            .filter(med => !med.expired && ensureDate(med.expiryDate) < now)
+            .filter(med => med.status === 'valid' && ensureDate(med.expiryDate) < now)
             .map(med => med.medicationId)
 
         if (expiredIds.length > 0) {
@@ -188,6 +189,7 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
         const targetMonth = expiryDate.getMonth()
         const targetYear = expiryDate.getFullYear()
         const duplicate = list.find((med) => {
+            if (med.status === 'disabled') return false
             const medDate = ensureDate(med.expiryDate)
             return med.name.toLowerCase() === name.toLowerCase() &&
                 medDate.getMonth() === targetMonth &&

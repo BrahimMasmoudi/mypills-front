@@ -14,4 +14,6 @@ export interface ReminderRepository {
     nextId(): string
 
     delete(reminderIds: ReminderId[]): Promise<void>
+
+    findPendingIdsByMedication(userId: string, medicationId: string): Promise<ReminderId[]>
 }

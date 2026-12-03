@@ -88,12 +88,14 @@
 import type { Medication } from '~/types/medication'
 import ValidationWithWarningDialog from '~/components/molecules/ValidationWithWarningDialog.vue'
 import UpdateUnitsDialog from '~/components/molecules/medications/UpdateUnitsDialog.vue'
+import { useReminderStore } from '~/store/reminder'
 import Toast from '~/components/molecules/Toast.vue'
 import { useI18n } from 'vue-i18n'
 import type { ToastType } from '~/composables/openToast'
 
 const { $open } = useNuxtApp()
 const { t } = useI18n()
+const reminderStore = useReminderStore()
 
 const { medication } = defineProps<{
   medication: Medication
@@ -122,11 +124,19 @@ const handleDecrement = (amount = 1) => {
 }
 
 const confirmDelete = async () => {
+  const pending = reminderStore.reminders.filter(
+    (r) => r.medicationId === medication.medicationId && r.status === 'pending'
+  )
+  const treatments = [...new Set(pending.map((r) => r.sicknessName).filter(Boolean))].join(', ')
+  const message = pending.length > 0
+    ? t('dialogDelete.messageWithPendingReminders', { count: pending.length, treatments })
+    : t('dialogDelete.message')
+
   const result = await $open<ToastType>(ValidationWithWarningDialog, {
     scrim: true,
     isPersistent: true,
     title: t('dialogDelete.title'),
-    message: t('dialogDelete.message')
+    message
   })
 
   if (result === 'success') {

@@ -31,6 +31,7 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
                 userId: reminder.userId,
                 medName: reminder.medName,
                 medicationId: reminder.medicationId,
+                unit: reminder.unit ?? 'pills',
                 quantity: reminder.quantity,
                 scheduledTime: Timestamp.fromDate(reminder.scheduledTime),
                 status: reminder.status,
@@ -57,6 +58,7 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
             userId: data.userId,
             medName: data.medName,
             medicationId: data.medicationId,
+            ...(data.unit ? { unit: data.unit } : {}),
             quantity: data.quantity,
             scheduledTime: (data.scheduledTime as unknown as Timestamp).toDate(),
             status: data.status,
@@ -103,12 +105,26 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
             })
         )
 
-        // 2. Delete from Firestore
-        const batch = this.connector.firestore.batch()
-        reminderIds.forEach((id) => {
-            const docRef = this.collection.doc(id)
-            batch.delete(docRef)
-        })
-        await batch.commit()
+        // 2. Delete from Firestore in chunks of at most 500 writes
+        const batchSize = 500
+        for (let i = 0; i < reminderIds.length; i += batchSize) {
+            const batch = this.connector.firestore.batch()
+            const chunk = reminderIds.slice(i, i + batchSize)
+            chunk.forEach((id) => {
+                const docRef = this.collection.doc(id)
+                batch.delete(docRef)
+            })
+            await batch.commit()
+        }
+    }
+
+    async findPendingIdsByMedication(userId: string, medicationId: string): Promise<ReminderId[]> {
+        const snapshot = await this.collection
+            .where('userId', '==', userId)
+            .where('medicationId', '==', medicationId)
+            .where('status', '==', 'pending')
+            .get()
+
+        return snapshot.docs.map((doc) => doc.id)
     }
 }

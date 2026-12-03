@@ -35,6 +35,8 @@ export class CreateMedication implements CreateMedicationUseCase {
                 medication.quantity = unitsPerBox * addedBoxes
             }
 
+            medication.status = medication.status ?? ((medication as { expired?: boolean }).expired ? 'expired' : 'valid')
+
             await this.medicationRepo.create(medication, auth)
         }
     }

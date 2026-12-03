@@ -1,6 +1,6 @@
 <template>
   <v-card
-    :class="['pill-card', { 'expired-card': medication.expired }]"
+    :class="['pill-card', { 'expired-card': medication.status === 'expired' }]"
     elevation="2"
     rounded="lg"
     data-cy="medication-card"
@@ -19,7 +19,7 @@
         icon="mdi-barcode-scan"
         variant="text"
         size="small"
-        :color="medication.expired ? 'error' : 'primary'"
+        :color="medication.status === 'expired' ? 'error' : 'primary'"
         density="comfortable"
         @click.stop="showMedicationDetails"
       />
@@ -29,7 +29,7 @@
         icon="mdi-information-outline"
         variant="text"
         size="small"
-        :color="medication.expired ? 'error' : 'primary'"
+        :color="medication.status === 'expired' ? 'error' : 'primary'"
         density="comfortable"
         @click.stop="showMedicationDetails"
       />
@@ -41,7 +41,7 @@
     >
       <div class="pill-image-container" :class="{'mobile-image': $device.isMobile}">
         <v-avatar
-          :color="medication.expired ? 'error' : 'primary'"
+          :color="medication.status === 'expired' ? 'error' : 'primary'"
           size="48"
           class="elevation-1"
         >
@@ -106,8 +106,8 @@
 
       <div class="d-flex flex-wrap justify-center align-center gap-1 mb-2 w-100 px-1">
         <v-chip
-          :color="medication.expired ? 'error' : 'success'"
-          :variant="medication.expired ? 'flat' : 'tonal'"
+          :color="medication.status === 'expired' ? 'error' : 'success'"
+          :variant="medication.status === 'expired' ? 'flat' : 'tonal'"
           :size="$device.isMobile ? 'x-small' : 'small'"
           class="font-weight-medium flex-shrink-0"
           :class="$device.isMobile ? 'px-2' : ''"
@@ -122,7 +122,7 @@
         </v-chip>
 
         <v-chip
-          :color="medication.expired ? 'error' : 'primary'"
+          :color="medication.status === 'expired' ? 'error' : 'primary'"
           variant="tonal"
           :size="$device.isMobile ? 'x-small' : 'small'"
           class="font-weight-medium flex-shrink-0"
@@ -145,7 +145,7 @@
       <v-btn
         icon="mdi-minus"
         variant="tonal"
-        :color="medication.expired ? 'error' : 'primary'"
+        :color="medication.status === 'expired' ? 'error' : 'primary'"
         size="x-small"
         data-cy="decrement-button"
         :loading="loadingAction === 'decrement'"
@@ -179,7 +179,7 @@
       <v-btn
         icon="mdi-plus"
         variant="flat"
-        :color="medication.expired ? 'error' : 'primary'"
+        :color="medication.status === 'expired' ? 'error' : 'primary'"
         data-cy="increment-button"
         size="x-small"
         :loading="loadingAction === 'increment'"

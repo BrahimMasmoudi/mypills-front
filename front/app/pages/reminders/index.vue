@@ -182,7 +182,7 @@ useSeoMeta({
 })
 
 const validMedications = computed(() =>
-    medications.value?.filter(m => !m.expired) ?? []
+    medications.value?.filter(m => m.status === 'valid') ?? []
 )
 
 const groupedReminders = computed((): ReminderGroup[] => {
@@ -198,7 +198,7 @@ const groupedReminders = computed((): ReminderGroup[] => {
         sicknessName: key,
         startDate: new Date(r.scheduledTime),
         endDate: new Date(r.scheduledTime),
-        medsMap: new Map<string, { unit: 'pills' | 'ml', doses: Map<string, string | number> }>(),
+        medsMap: new Map<string, { medicationId: string, unit: 'pills' | 'ml', doses: Map<string, string | number> }>(),
         ids: [],
         status: r.status,
         fullObject: r
@@ -213,12 +213,14 @@ const groupedReminders = computed((): ReminderGroup[] => {
 
     if (!group.medsMap.has(r.medName)) {
       group.medsMap.set(r.medName, {
+        medicationId: r.medicationId,
         unit: r.unit ?? 'pills',
         doses: new Map<string, string | number>(),
       })
     }
 
     const medEntry = group.medsMap.get(r.medName)!
+    if (!medEntry.medicationId && r.medicationId) medEntry.medicationId = r.medicationId
     if (r.unit === 'ml') medEntry.unit = 'ml'
 
     const timeStr = format(rDate, 'HH:mm')
@@ -231,10 +233,11 @@ const groupedReminders = computed((): ReminderGroup[] => {
   })
 
   return Array.from(groups.values()).map((g) => {
-    const medsEntries = Array.from(g.medsMap.entries()) as [string, { unit: 'pills' | 'ml', doses: Map<string, string | number> }][]
+    const medsEntries = Array.from(g.medsMap.entries()) as [string, { medicationId: string, unit: 'pills' | 'ml', doses: Map<string, string | number> }][]
 
     const medications = medsEntries.map(([name, medEntry]) => ({
       name,
+      medicationId: medEntry.medicationId,
       unit: medEntry.unit,
       doses: Array.from(medEntry.doses.entries())
           .map(([time, quantity]) => ({ time, quantity, unit: medEntry.unit }))

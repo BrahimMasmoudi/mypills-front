@@ -19,7 +19,7 @@ type Story = StoryObj<typeof Pill>;
 const baseMedication = {
     expiryDate: new Date(2027, 4, 1),
     uid: 'user-123',
-    expired: false,
+    status: 'valid',
     quantity: 24,
     unitsPerBox: 30,
     numberOfBoxes: 1,
@@ -52,7 +52,7 @@ export const Expired: Story = {
     args: {
         medication: {
             ...baseMedication,
-            expired: true,
+            status: 'expired',
             name: 'Old Medication',
             expiryDate: new Date(2023, 0, 1),
         },

@@ -171,7 +171,7 @@ const drawer = ref(false)
 const { medications } = storeToRefs(medicationStore)
 
 const validMedications = computed(() =>
-    medications.value?.filter(m => !m.expired) ?? []
+    medications.value?.filter(m => m.status === 'valid') ?? []
 )
 const openAddMedicationDialog = async () => {
   const user = await getCurrentUser()

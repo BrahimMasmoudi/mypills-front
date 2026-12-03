@@ -27,8 +27,14 @@ describe('FirestoreReminderRepositoryAdapter', () => {
             update: jest.fn().mockReturnThis(),
         }
 
+        const createQueryChain = (docs: any[] = []) => ({
+            where: jest.fn().mockReturnThis(),
+            get: jest.fn().mockResolvedValue({ docs }),
+        })
+
         mockCollection = {
             doc: jest.fn().mockReturnValue(mockDoc),
+            where: jest.fn().mockReturnValue(createQueryChain()),
         }
 
         mockConnector = {
@@ -80,6 +86,7 @@ describe('FirestoreReminderRepositoryAdapter', () => {
                 mockDoc,
                 expect.objectContaining({
                     medName: 'Doli',
+                    unit: 'pills',
                     scheduledTime: expect.any(Timestamp),
                     createdAt: expect.any(Timestamp),
                 })
@@ -217,6 +224,35 @@ describe('FirestoreReminderRepositoryAdapter', () => {
 
             // Assert
             expect(mockConnector.firestore.batch).not.toHaveBeenCalled()
+        })
+
+        it('should chunk Firestore batch deletes at 500 writes', async () => {
+            const ids = Array.from({ length: 501 }, (_, idx) => `id-${idx}`)
+            mockDoc.get.mockResolvedValue({ exists: false })
+
+            await adapter.delete(ids)
+
+            expect(mockConnector.firestore.batch).toHaveBeenCalledTimes(2)
+            expect(mockBatch.delete).toHaveBeenCalledTimes(501)
+            expect(mockBatch.commit).toHaveBeenCalledTimes(2)
+        })
+    })
+
+    describe('findPendingIdsByMedication', () => {
+        it('queries pending reminder ids scoped to userId and medicationId', async () => {
+            const getMock = jest.fn().mockResolvedValue({
+                docs: [{ id: 'rem-1' }, { id: 'rem-2' }],
+            })
+            const statusWhereMock = jest.fn().mockReturnValue({ get: getMock })
+            const medWhereMock = jest.fn().mockReturnValue({ where: statusWhereMock })
+            mockCollection.where.mockReturnValueOnce({ where: medWhereMock })
+
+            const result = await adapter.findPendingIdsByMedication('u1', 'med-1')
+
+            expect(mockCollection.where).toHaveBeenCalledWith('userId', '==', 'u1')
+            expect(medWhereMock).toHaveBeenCalledWith('medicationId', '==', 'med-1')
+            expect(statusWhereMock).toHaveBeenCalledWith('status', '==', 'pending')
+            expect(result).toEqual(['rem-1', 'rem-2'])
         })
     })
 
