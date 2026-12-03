@@ -26,7 +26,7 @@
     "@google-cloud/tasks": "^6.2.1",
     "@google/genai": "^1.46.0",
     "@qualdesk/firestore-big-batch": "^0.0.2",
-    "cors": "^2.8.5",
+    "cors": "^2.8.6",
     "date-fns": "4.1.0",
     "date-fns-tz": "^3.2.0",
     "firebase-admin": "^13.1.0",
@@ -43,7 +43,7 @@
     "firebase-functions-test": "^3.4.1",
     "fireway": "^1.1.0",
     "jest": "^30.2.0",
-    "ts-jest": "^29.4.6",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.0.0"
   },
