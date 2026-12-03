@@ -27,6 +27,10 @@ export type MedicationForm =
   | 'pansement' 
   | 'bande' 
   | 'coton'
+  | 'sirop'
+  | 'solution'
+  | 'collutoire'
+  | 'collyre'
 
 export const VALID_FORMS: MedicationForm[] = [
     'comprimé',
@@ -54,7 +58,11 @@ export const VALID_FORMS: MedicationForm[] = [
     'compresse',
     'pansement',
     'bande',
-    'coton'
+    'coton',
+    'sirop',
+    'solution',
+    'collutoire',
+    'collyre'
 ]
 
 
