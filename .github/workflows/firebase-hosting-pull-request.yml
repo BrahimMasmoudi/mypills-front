@@ -44,7 +44,7 @@ jobs:
 
       - name: Cache Node Modules
         id: cache-modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             front/node_modules
@@ -75,7 +75,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             front/node_modules
@@ -137,7 +137,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             front/node_modules
@@ -215,7 +215,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             front/node_modules
@@ -224,7 +224,7 @@ jobs:
           key: ${{ runner.os }}-node-${{ hashFiles('front/yarn.lock', 'back/yarn.lock', 'e2e/yarn.lock') }}
 
       - name: Cache Cypress Binary
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
           key: ${{ runner.os }}-cypress-${{ hashFiles('e2e/yarn.lock') }}
