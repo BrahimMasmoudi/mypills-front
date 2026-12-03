@@ -154,6 +154,7 @@ import { enUS, fr } from 'date-fns/locale'
 import type { ReminderGroup } from '~/types/reminder'
 import { useI18n } from 'vue-i18n';
 import { ref } from 'vue' // Added missing ref import
+import { computeReminderProgress } from '~/utils/reminderProgress'
 
 const props = defineProps<{
   item: ReminderGroup,
@@ -188,20 +189,9 @@ const handleAction = async (type: 'done' | 'failed' | 'delete' | 'edit' | 'finis
   }
 }
 
-const progress = computed(() => {
-  if (props.item.status === 'done') return 100
-
-  const start = new Date(props.item.startDate).getTime()
-  const end = new Date(props.item.endDate).getTime()
-  const now = new Date().getTime()
-
-  if (now < start) return 0
-  if (now > end) return 100
-
-  const total = end - start
-  const elapsed = now - start
-  return Math.min(100, Math.max(0, (elapsed / total) * 100))
-})
+const progress = computed(() =>
+  computeReminderProgress(props.item.status, props.item.startDate, props.item.endDate)
+)
 
 const daysLeft = computed(() => {
   const end = new Date(props.item.endDate).getTime()

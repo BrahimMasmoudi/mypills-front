@@ -278,13 +278,16 @@ const finishTreatment = async (ids: string[], status: ReminderStatus, done: () =
 
   try {
     const result = await reminderStore.updateRemindersStatus(ids, status)
-    if (status === 'done' && result?.lowStockItems && result.lowStockItems.length > 0) {
-      result.lowStockItems.forEach(item => {
-        openToast('warning', t('meds.lowStockWarning', {
-          name: item.medicationName,
-          count: item.remainingQuantity
-        }))
-      })
+    if (status === 'done') {
+      openToast('success', t('reminderDialog.toast.successUpdate'))
+      if (result?.lowStockItems && result.lowStockItems.length > 0) {
+        result.lowStockItems.forEach(item => {
+          openToast('warning', t('meds.lowStockWarning', {
+            name: item.medicationName,
+            count: item.remainingQuantity
+          }))
+        })
+      }
     }
   } finally {
     done()

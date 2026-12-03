@@ -146,7 +146,6 @@ const checkCountryStatus = async () => {
 
 onMounted(async () => {
   medicationStore.initMedications()
-  reminderStore.initReminders()
   await checkCountryStatus()
   await notifications.registerNotificationToken()
   notifications.listenForMessages()

@@ -1,42 +1,50 @@
 import { defineStore } from 'pinia'
+import { computed } from 'vue'
 import { httpsCallable } from 'firebase/functions'
 import { collection, query, where, orderBy } from 'firebase/firestore'
-import { useCollection, getCurrentUser } from 'vuefire'
+import { useCollection, useCurrentUser } from 'vuefire'
 import type { CreateReminderRequest, Reminder, ReminderGroup, ReminderStatus } from '~/types/reminder'
 import { logEvent } from '@firebase/analytics'
+
+const ensureDate = (dateValue: unknown): Date => {
+    if (!dateValue) return new Date(0)
+    if (typeof (dateValue as { toDate?: () => Date }).toDate === 'function') {
+        return (dateValue as { toDate: () => Date }).toDate()
+    }
+    if (dateValue instanceof Date) return dateValue
+    if (typeof (dateValue as { seconds?: number }).seconds === 'number') {
+        return new Date((dateValue as { seconds: number }).seconds * 1000)
+    }
+    const date = new Date(dateValue as string | number)
+    return Number.isNaN(date.getTime()) ? new Date(0) : date
+}
 
 export const useReminderStore = defineStore('reminder', () => {
     const { $functions, $analytics } = useNuxtApp()
     const firestore = useFirestore()
+    const user = useCurrentUser()
 
-    const reminderSource = ref<any[]>([])
-    const sourceQuery = ref<any>(null)
+    const collectionData = useCollection(() =>
+        user.value
+            ? query(
+                collection(firestore, 'reminders'),
+                where('userId', '==', user.value.uid),
+                orderBy('scheduledTime', 'desc')
+            )
+            : null
+    )
 
-    const collectionData = useCollection(() => sourceQuery.value, {
-        target: reminderSource
-    })
-
-    const isLoading = computed(() => {
-        if (!sourceQuery.value) return true
-        return collectionData.pending.value
-    })
-
-    const initReminders = async () => {
-        const user = await getCurrentUser()
-        if (!user) return
-
-        sourceQuery.value = query(
-            collection(firestore, 'reminders'),
-            where('userId', '==', user.uid),
-            orderBy('scheduledTime', 'desc')
-        )
-    }
+    const isLoading = computed(() =>
+        user.value === undefined || collectionData.pending.value
+    )
+    const error = collectionData.error
 
     const reminders = computed(() => {
-        return reminderSource.value.map((doc) => ({
+        const docs = collectionData.data?.value ?? collectionData.value ?? []
+        return docs.map((doc: any) => ({
             ...doc,
             reminderId: doc.id,
-            scheduledTime: doc.scheduledTime?.toDate ? doc.scheduledTime.toDate() : new Date(doc.scheduledTime),
+            scheduledTime: ensureDate(doc.scheduledTime),
         })) as Reminder[]
     })
 
@@ -129,7 +137,7 @@ export const useReminderStore = defineStore('reminder', () => {
     return {
         reminders, // This is now a computed reactive array
         isLoading,
-        initReminders,
+        error,
         createSchedule,
         deleteReminders,
         updateRemindersStatus,

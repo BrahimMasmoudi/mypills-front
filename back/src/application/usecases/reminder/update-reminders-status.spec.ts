@@ -129,6 +129,22 @@ describe('UpdateRemindersStatus Use Case', () => {
         expect(mockNotificationGateway.sendLowStockNotification).toHaveBeenCalledWith('token-123', 'm1', 3)
     })
 
+    it('should still complete and decrement inventory if cancelling a notification task throws', async () => {
+        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+        mockScheduler.cancelNotificationTask.mockRejectedValueOnce(new Error('NOT_FOUND'))
+        mockMedicationRepo.get
+            .mockResolvedValueOnce({ name: 'm1', quantity: 4 } as any)
+            .mockResolvedValueOnce({ name: 'm1', quantity: 3 } as any)
+
+        const result = await useCase.execute(['rem-1'], 'done', true)
+
+        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(['rem-1'], 'done')
+        expect(mockMedicationRepo.decrement).toHaveBeenCalledTimes(1)
+        expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3 })
+        expect(warnSpy).toHaveBeenCalled()
+        warnSpy.mockRestore()
+    })
+
     it('should NOT send low stock notification when in app', async () => {
         // Arrange
         const mockIds = ['rem-1']
