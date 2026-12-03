@@ -7,6 +7,7 @@ describe('Medication Quantity Updates', () => {
             uid: testUid,
             email: testEmail,
             name: 'Doliprane 1000mg',
+            status: 'valid',
             createdAt: new Date(),
             updatedAt: new Date(),
             quantity: 10, // Starting quantity

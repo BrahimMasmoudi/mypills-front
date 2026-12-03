@@ -7,6 +7,7 @@ describe('Medication Quantity Updates', () => {
             uid: testUid,
             email: testEmail,
             name: 'Doliprane 1000mg',
+            status: 'valid',
             quantity: 10, // Starting quantity
             expiryDate: new Date('2026-12-31').toISOString(),
             createdAt: new Date(),
