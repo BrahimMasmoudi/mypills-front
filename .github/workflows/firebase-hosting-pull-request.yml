@@ -75,6 +75,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
+        id: restore-modules
         uses: actions/cache@v5
         with:
           path: |
@@ -82,6 +83,15 @@ jobs:
             back/node_modules
             e2e/node_modules
           key: ${{ runner.os }}-node-${{ hashFiles('front/yarn.lock', 'back/yarn.lock', 'e2e/yarn.lock') }}
+
+      - name: Install Dependencies (Cache Miss Fallback)
+        if: steps.restore-modules.outputs.cache-hit != 'true'
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+        run: |
+          cd front && yarn install --frozen-lockfile --ignore-scripts
+          cd ../back && yarn install --frozen-lockfile
+          cd ../e2e && yarn install --frozen-lockfile
 
       - name: Verify Backend (Lint, Typecheck, Build, Offline Tests)
         run: |
@@ -137,6 +147,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
+        id: restore-modules
         uses: actions/cache@v5
         with:
           path: |
@@ -144,6 +155,15 @@ jobs:
             back/node_modules
             e2e/node_modules
           key: ${{ runner.os }}-node-${{ hashFiles('front/yarn.lock', 'back/yarn.lock', 'e2e/yarn.lock') }}
+
+      - name: Install Dependencies (Cache Miss Fallback)
+        if: steps.restore-modules.outputs.cache-hit != 'true'
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+        run: |
+          cd front && yarn install --frozen-lockfile --ignore-scripts
+          cd ../back && yarn install --frozen-lockfile
+          cd ../e2e && yarn install --frozen-lockfile
 
       - name: Generate Frontend for Staging
         run: yarn --cwd front nuxi prepare && yarn --cwd front generate
@@ -215,6 +235,7 @@ jobs:
           node-version: 24
 
       - name: Restore Node Modules Cache
+        id: restore-modules
         uses: actions/cache@v5
         with:
           path: |
@@ -222,6 +243,15 @@ jobs:
             back/node_modules
             e2e/node_modules
           key: ${{ runner.os }}-node-${{ hashFiles('front/yarn.lock', 'back/yarn.lock', 'e2e/yarn.lock') }}
+
+      - name: Install Dependencies (Cache Miss Fallback)
+        if: steps.restore-modules.outputs.cache-hit != 'true'
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+        run: |
+          cd front && yarn install --frozen-lockfile --ignore-scripts
+          cd ../back && yarn install --frozen-lockfile
+          cd ../e2e && yarn install --frozen-lockfile
 
       - name: Cache Cypress Binary
         uses: actions/cache@v5
