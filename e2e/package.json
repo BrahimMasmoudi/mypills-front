@@ -11,7 +11,7 @@
     "cypress": "15.21.2",
     "cypress-firebase": "4.6.0",
     "firebase-admin": "^13.6.0",
-    "firebase-tools": "^14.26.0",
+    "firebase-tools": "^15.37.0",
     "typescript": "5.9.3"
   },
   "dependencies": {
