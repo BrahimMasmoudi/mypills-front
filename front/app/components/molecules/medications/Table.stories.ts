@@ -23,7 +23,7 @@ const medications = [
         numberOfBoxes: 2,
         quantity: 16,
         expiryDate: new Date(2027, 4, 1),
-        expired: false,
+        status: 'valid',
         bareCode: '12345',
         details: { form: 'Comprimé' }
     },
@@ -33,7 +33,7 @@ const medications = [
         numberOfBoxes: 1,
         quantity: 12,
         expiryDate: new Date(2023, 10, 1),
-        expired: true,
+        status: 'expired',
         details: { form: 'Gélule' }
     },
     {
@@ -42,7 +42,7 @@ const medications = [
         numberOfBoxes: 3,
         quantity: 30,
         expiryDate: new Date(2026, 0, 1),
-        expired: false,
+        status: 'valid',
     }
 ];
 

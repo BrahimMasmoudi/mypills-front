@@ -87,7 +87,7 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
         bareCode: '123456',
         name: 'Integration Test Med',
         expiryDate: new Date(),
-        expired: false,
+        status: 'valid',
         quantity: 5,
         image: '',
         email: 'test@test.com',
@@ -146,17 +146,21 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
             })
         })
 
-        it('should delete the document', async () => {
+        it('should soft-delete the document', async () => {
             mockDoc.get.mockResolvedValue({
                 exists: true,
-                data: () => ({ uid: fakeAuth.uid }),
+                data: () => ({ uid: fakeAuth.uid, status: 'valid' }),
                 ref: mockDoc,
             })
 
             await adapter.delete(testMedication, fakeAuth)
 
             expect(mockCollection.doc).toHaveBeenCalledWith(testMedication.medicationId)
-            expect(mockDoc.delete).toHaveBeenCalled()
+            expect(mockDoc.update).toHaveBeenCalledWith({
+                status: 'disabled',
+                deletedAt: expect.any(Date),
+                updatedAt: expect.any(Date),
+            })
         })
 
         it('should throw permissions denied if user does not own medication', async () => {

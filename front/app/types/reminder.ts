@@ -31,6 +31,7 @@ export interface Reminder {
 
 export interface MedicationInfo {
     name: string
+    medicationId?: string
     unit?: MedicationUnit
     doses: Dose[]
 }

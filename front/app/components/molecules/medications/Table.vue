@@ -55,7 +55,7 @@
         <v-chip
           size="small"
           class="font-weight-bold"
-          :color="item.expired ? 'error' : 'primary'"
+          :color="item.status === 'expired' ? 'error' : 'primary'"
           variant="flat"
         >
           {{ item.quantity }}{{ item.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}
@@ -65,8 +65,8 @@
 
     <template #[`item.expiryDate`]="{ item }">
       <v-chip
-        :color="item.expired ? 'error' : 'success'"
-        :variant="item.expired ? 'flat' : 'tonal'"
+        :color="item.status === 'expired' ? 'error' : 'success'"
+        :variant="item.status === 'expired' ? 'flat' : 'tonal'"
         size="small"
         class="font-weight-medium"
       >
@@ -170,10 +170,12 @@ import type { Medication } from '~/types/medication'
 import { parseDate } from '~/composables/parseDate'
 import ValidationWithWarningDialog from '~/components/molecules/ValidationWithWarningDialog.vue'
 import InfoDialog from '~/components/molecules/medications/InfoDialog.vue'
+import { useReminderStore } from '~/store/reminder'
 import type { ToastType } from '~/composables/openToast';
 
 const { t } = useI18n()
 const { $open } = useNuxtApp()
+const reminderStore = useReminderStore()
 
 defineProps<{
   medications: Medication[]
@@ -223,11 +225,19 @@ const handleDecrement = (item: Medication) => {
 }
 
 const confirmDelete = async (item: Medication) => {
+  const pending = reminderStore.reminders.filter(
+    (r) => r.medicationId === item.medicationId && r.status === 'pending'
+  )
+  const treatments = [...new Set(pending.map((r) => r.sicknessName).filter(Boolean))].join(', ')
+  const message = pending.length > 0
+    ? t('dialogDelete.messageWithPendingReminders', { count: pending.length, treatments })
+    : t('dialogDelete.message')
+
   const result = await $open<ToastType>(ValidationWithWarningDialog, {
     scrim: true,
     isPersistent: true,
     title: t('dialogDelete.title'),
-    message: t('dialogDelete.message')
+    message
   })
 
   if (result === 'success') {

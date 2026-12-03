@@ -51,7 +51,7 @@ export class GoogleAIAdvisorAdapter implements AdvisorGateway {
             name: m.name,
             ingredients: m.details?.ingredients?.map((i: any) => i.substance).join(', ') || 'N/A',
             expiryDate: m.expiryDate,
-            expired: m.expired,
+            expired: m.status === 'expired',
         }))
 
         const prompt = `

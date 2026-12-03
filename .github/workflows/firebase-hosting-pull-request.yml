@@ -163,6 +163,12 @@ jobs:
         env:
           GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_PILLS_STAGING_460b5 }}
 
+      - name: Wait for Firestore Indexes to Build
+        run: node .github/scripts/wait-firestore-indexes.mjs
+        env:
+          GCLOUD_PROJECT: my-pills-staging-460b5
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/staging-sa.json
+
       - name: Cleanup Temporary Credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/staging-sa.json" back/.env

@@ -34,7 +34,7 @@ describe('DecrementMedication Use Case', () => {
             bareCode: '3400934913154', // Example CIP13
             name: 'Doliprane 1000mg',
             expiryDate: new Date('2026-12-31T23:59:59Z'),
-            expired: false,
+            status: 'valid',
             quantity: 10,
             unitsPerBox: 10,
             numberOfBoxes: 1,

@@ -18,6 +18,7 @@
   "dialogDelete": {
     "title": "Es-tu sûr de supprimer cet élement ?",
     "message": "Attention, la suppression est irréversible",
+    "messageWithPendingReminders": "Ce médicament possède {count} rappel(s) en attente ({treatments}). Le supprimer annulera définitivement ces rappels actifs. Continuer ?",
     "success": "La suppression est faite avec succès",
     "error": "Échec lors de la suppression."
   },

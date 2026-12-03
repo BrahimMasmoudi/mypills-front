@@ -4,7 +4,7 @@ import InfoDialog from './InfoDialog.vue';
 const baseMedication = {
     expiryDate: new Date(2027, 4, 1),
     uid: 'user-123',
-    expired: false,
+    status: 'valid',
     quantity: 24,
     unitsPerBox: 30,
     numberOfBoxes: 1,

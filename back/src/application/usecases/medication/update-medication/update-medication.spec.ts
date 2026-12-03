@@ -36,7 +36,7 @@ describe('UpdateMedication Use Case', () => {
             bareCode: '3400934913154',
             name: 'Doliprane 1000mg',
             expiryDate: new Date('2026-12-31T23:59:59Z'),
-            expired: false,
+            status: 'valid',
             quantity: 10,
             image: 'https://example.com/doliprane.png',
             email: 'user@example.com',

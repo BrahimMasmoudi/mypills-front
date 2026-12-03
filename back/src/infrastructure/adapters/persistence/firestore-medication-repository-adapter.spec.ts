@@ -89,7 +89,7 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
         bareCode: '3400930000000',
         name: 'Doliprane',
         expiryDate: new Date('2025-12-31'),
-        expired: false,
+        status: 'valid',
         quantity: 10,
         image: 'https://example.com/image.png',
         email: 'test@example.com',
@@ -157,19 +157,56 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
             await expect(adapter.increment(medication, fakeAuth, 0)).rejects.toThrow('Increment amount must be a positive finite number.')
             await expect(adapter.decrement(medication, fakeAuth, -2)).rejects.toThrow('Decrement amount must be a positive finite number.')
         })
+
+        it('should reject mutations when medication status is disabled', async () => {
+            mockGet.mockResolvedValue({
+                exists: true,
+                data: () => ({ uid: 'user-456', status: 'disabled', quantity: 5 }),
+            })
+            const medication = createFakeMedication({ status: 'disabled' })
+            await expect(adapter.increment(medication, fakeAuth, 1)).rejects.toThrow('Cannot modify a deleted medication.')
+            await expect(adapter.decrement(medication, fakeAuth, 1)).rejects.toThrow('Cannot modify a deleted medication.')
+            await expect(adapter.update(medication, fakeAuth, 'name', 'New')).rejects.toThrow('Cannot modify a deleted medication.')
+        })
+    })
+
+    describe('delete & list', () => {
+        it('soft-deletes medication by setting status to disabled and deletedAt', async () => {
+            const medication = createFakeMedication()
+            await adapter.delete(medication, fakeAuth)
+
+            expect(mockUpdate).toHaveBeenCalledWith({
+                status: 'disabled',
+                deletedAt: expect.any(Date),
+                updatedAt: expect.any(Date),
+            })
+            expect(mockDelete).not.toHaveBeenCalled()
+        })
+
+        it('filters active list to valid and expired statuses', async () => {
+            mockGet.mockResolvedValueOnce({
+                docs: [{ data: () => createFakeMedication() }],
+            })
+
+            const list = await adapter.list(fakeAuth)
+            expect(mockCollection.where).toHaveBeenCalledWith('uid', '==', fakeAuth.uid)
+            expect(mockQueryBuilder.where).toHaveBeenCalledWith('status', 'in', ['valid', 'expired'])
+            expect(list).toHaveLength(1)
+        })
     })
 
     describe('setExpiredStatus', () => {
-        it('should filter by userId in the query and update batch', async () => {
-            const ids = ['med-1', 'med-2']
+        it('should filter by userId and only expire valid medications', async () => {
+            const ids = ['med-1', 'med-2', 'med-3']
 
             // Mocking query result for the batch update
             mockGet.mockResolvedValueOnce({
                 empty: false,
-                size: 2,
+                size: 3,
                 docs: [
-                    { ref: { id: 'med-1' } },
-                    { ref: { id: 'med-2' } },
+                    { ref: { id: 'med-1' }, data: () => ({ status: 'valid' }) },
+                    { ref: { id: 'med-2' }, data: () => ({ status: 'disabled' }) },
+                    { ref: { id: 'med-3' }, data: () => ({ status: 'valid' }) },
                 ],
             })
 
@@ -177,6 +214,10 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
 
             expect(mockCollection.where).toHaveBeenCalledWith('uid', '==', fakeAuth.uid)
             expect(mockBatch.update).toHaveBeenCalledTimes(2)
+            expect(mockBatch.update).toHaveBeenCalledWith(
+                { id: 'med-1' },
+                expect.objectContaining({ status: 'expired' })
+            )
             expect(result.updated).toBe(2)
         })
     })

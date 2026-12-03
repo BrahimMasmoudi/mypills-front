@@ -34,7 +34,7 @@ describe('IncrementMedication Use Case', () => {
             bareCode: '3400934913154', // Example CIP13
             name: 'Doliprane 1000mg',
             expiryDate: new Date('2026-12-31T23:59:59Z'),
-            expired: false,
+            status: 'valid',
             quantity: 10,
             image: 'https://firebasestorage.googleapis.com/.../doliprane.png',
             email: 'user@example.com',
@@ -86,7 +86,7 @@ describe('IncrementMedication Use Case', () => {
             bareCode: '3400934913154',
             name: 'Doliprane 1000mg',
             expiryDate: new Date('2026-12-31T23:59:59Z'),
-            expired: false,
+            status: 'valid',
             quantity: 10,
             unitsPerBox: 10,
             numberOfBoxes: 1,
@@ -143,7 +143,7 @@ describe('IncrementMedication Use Case', () => {
             bareCode: '3400934913154',
             name: 'Unknown Med',
             expiryDate: new Date(),
-            expired: false,
+            status: 'valid',
             quantity: 5,
             // unitsPerBox undefined
             numberOfBoxes: 5,

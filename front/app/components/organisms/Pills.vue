@@ -96,7 +96,7 @@ const filterAndSort = (meds: Medication[]) => {
   return sortMedications(filtered)
 }
 
-const validMedication = computed(() => filterAndSort(medications?.filter(m => !m.expired) ?? []))
-const expiredMedication = computed(() => filterAndSort(medications?.filter(m => m.expired) ?? []))
+const validMedication = computed(() => filterAndSort(medications?.filter(m => m.status === 'valid') ?? []))
+const expiredMedication = computed(() => filterAndSort(medications?.filter(m => m.status === 'expired') ?? []))
 const allMedication = computed(() => filterAndSort(medications ?? []))
 </script>

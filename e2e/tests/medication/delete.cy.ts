@@ -8,7 +8,7 @@ describe('Medication Deletion Flow', () => {
             email: testEmail,
             name: 'Doliprane 1000mg',
             quantity: 10,
-            expired: false,
+            status: 'valid',
             createdAt: new Date(),
             updatedAt: new Date(),
             expiryDate: new Date('2026-12-31T23:59:59Z').toISOString(),
@@ -30,7 +30,11 @@ describe('Medication Deletion Flow', () => {
         // FIX 1: Wait for UI to sync (card disappears)
         cy.contains('Doliprane 1000mg').should('not.exist')
 
-        // FIX 2: Check Firestore - wrap in a retry-able assertion
-        cy.callFirestore('get', `medications/${medicationId}`).should('be.null')
+        // Verify document is soft-deleted in Firestore
+        cy.callFirestore('get', `medications/${medicationId}`).should((doc: any) => {
+            expect(doc).to.not.be.null
+            expect(doc.status).to.eq('disabled')
+            expect(doc.deletedAt).to.exist
+        })
     })
 })

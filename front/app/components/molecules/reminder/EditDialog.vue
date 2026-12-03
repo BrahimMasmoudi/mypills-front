@@ -210,8 +210,12 @@ const clampToToday = (date: Date | string) => {
 const form = ref({
   sicknessName: item.sicknessName,
   medications: item.medications.map(med => {
-    // Find matching medication object to get the full object (including ID)
-    const fullMedObject = validMedications.find(m => m.name === med.name) || { name: med.name } as Medication
+    // Match active medications strictly by medicationId; force explicit re-selection if expired or disabled
+    const fullMedObject = (
+      med.medicationId
+        ? validMedications.find(m => m.medicationId === med.medicationId)
+        : undefined
+    ) ?? null as unknown as Medication
     const clampedStart = clampToToday(item.startDate)
     const clampedEnd = clampToToday(item.endDate)
 
@@ -236,7 +240,7 @@ const uniqueSicknessNames = computed(() => {
 const isFormInvalid = computed(() => {
   const hasName = !!form.value.sicknessName?.trim()
   const validMeds = form.value.medications.length > 0 && form.value.medications.every(med => {
-    const hasMed = !!med.medication
+    const hasMed = !!med.medication?.medicationId
     const validDate = isAfter(med.endDate, med.startDate) || isSameDay(med.endDate, med.startDate)
     const validDoses = med.doses.length > 0 && med.doses.every(d => d.time && d.quantity > 0)
     return hasMed && validDate && validDoses
@@ -259,10 +263,12 @@ const addDose = (med: any) => {
 const removeDose = (med: any, index: number) => med.doses.splice(index, 1)
 
 const addMedication = () => {
+  const clampedStart = clampToToday(item.startDate)
+  const clampedEnd = clampToToday(item.endDate)
   form.value.medications.push({
     medication: null as unknown as Medication,
-    startDate: new Date(item.startDate),
-    endDate: new Date(item.endDate),
+    startDate: clampedStart,
+    endDate: isBefore(clampedEnd, clampedStart) ? new Date(clampedStart) : clampedEnd,
     doses: [{ time: '08:00', quantity: 1 }],
     dateMenu: false,
   })

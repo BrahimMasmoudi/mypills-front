@@ -1,6 +1,6 @@
 describe('Medication Barcode Lookup Fallback', () => {
     it('preserves scanned barcode and saves manual entry when external API fails', () => {
-        cy.visit('/')
+        cy.visit('/medications')
 
         cy.intercept('POST', '**/getMedicationDetails*', {
             statusCode: 503,

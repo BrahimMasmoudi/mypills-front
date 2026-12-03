@@ -20,8 +20,8 @@ describe('GoogleAIAdvisorAdapter', () => {
     })
 
     const createCabinet = (): Medication[] => [
-        { medicationId: 'med-1', name: 'Doliprane', expiryDate: new Date('2025-12-31'), expired: false } as Medication,
-        { medicationId: 'med-2', name: 'Smecta', expiryDate: new Date('2025-10-31'), expired: false } as Medication,
+        { medicationId: 'med-1', name: 'Doliprane', expiryDate: new Date('2025-12-31'), status: 'valid' } as Medication,
+        { medicationId: 'med-2', name: 'Smecta', expiryDate: new Date('2025-10-31'), status: 'expired' } as Medication,
     ]
 
     it('should return empty guidance if cabinet is empty', async () => {
@@ -50,7 +50,7 @@ describe('GoogleAIAdvisorAdapter', () => {
         const result = await adapter.getAdvice('headache', cabinet, 'en')
 
         expect(mockConnector.getModel).toHaveBeenCalledWith('gemini-2.5-flash', true)
-        expect(mockModel.generateContent).toHaveBeenCalled()
+        expect(mockModel.generateContent).toHaveBeenCalledWith(expect.stringContaining('"expired": true'))
 
         expect(result.explanation).toBe('Take Doliprane for your headache.')
         expect(result.usableMedications).toHaveLength(1)

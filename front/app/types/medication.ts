@@ -2,6 +2,8 @@ import type { MedicationDetails } from '~/types/api'
 
 export type MedicationUnit = 'pills' | 'ml'
 
+export type MedicationStatus = 'valid' | 'expired' | 'disabled'
+
 export type MedicationForm = 
   | 'comprimé' 
   | 'gélule' 
@@ -74,7 +76,8 @@ export type Medication = {
     bareCode: string
     name: string
     expiryDate: Date
-    expired: boolean
+    status: MedicationStatus
+    deletedAt?: Date
     quantity: number
     unitsPerBox: number
     numberOfBoxes: number

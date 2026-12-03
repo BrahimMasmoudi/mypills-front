@@ -1,12 +1,15 @@
 export type MedicationUnit = 'pills' | 'ml'
 
+export type MedicationStatus = 'valid' | 'expired' | 'disabled'
+
 export type Medication = {
     medicationId: string
     uid: string
     bareCode: string
     name: string
     expiryDate: Date
-    expired: boolean
+    status: MedicationStatus
+    deletedAt?: Date
     quantity: number
     unitsPerBox?: number
     numberOfBoxes: number
