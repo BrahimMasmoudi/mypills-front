@@ -61,6 +61,10 @@ const color = computed(() => {
       return '#02be8a'
     case 'error':
       return '#FF600A'
+    case 'warning':
+      return 'warning'
+    case 'info':
+      return 'info'
     default:
       return 'grey-darken-3'
   }
@@ -72,6 +76,10 @@ const icon = computed(() => {
       return 'mdi-check-circle'
     case 'error':
       return 'mdi-alert-circle'
+    case 'warning':
+      return 'mdi-alert'
+    case 'info':
+      return 'mdi-bell-outline'
     default:
       return 'mdi-information'
   }

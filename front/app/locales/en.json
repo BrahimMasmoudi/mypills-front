@@ -292,7 +292,8 @@
   },
   "notification": {
     "title": "It's time to take your pills !",
-    "body": "Take {quantity}x {medName}"
+    "body": "Take {quantity}x {medName}",
+    "view": "View"
   },
   "sort": {
     "label": "Sort",

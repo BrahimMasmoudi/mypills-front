@@ -15,9 +15,7 @@ try {
     const handler = createHandlerBoundToURL('/')
 
     registerRoute(
-        new NavigationRoute(handler, {
-            denylist: [/^\/reminders/],
-        })
+        new NavigationRoute(handler)
     )
 } catch (error) {
     console.warn('Error while registering cache route', { error })
@@ -58,29 +56,54 @@ const app = initializeApp(firebaseConfig);
 const messaging = getMessaging(app);
 
 onBackgroundMessage(messaging, (payload) => {
-    const type = payload.data?.type || 'reminder';
-    const medName = payload.data?.medName || 'Medication';
-    const quantity = payload.data?.quantity || '1';
-
+    const type = payload.data?.type;
     const browserLang = (navigator.language || 'en').split('-')[0];
     const lang = dictionary[browserLang] ? browserLang : 'en';
 
-    let title, body;
-    if (type === 'low_stock') {
-        title = dictionary[lang].lowStockTitle;
-        body = dictionary[lang].lowStockBody(quantity, medName);
-    } else {
-        title = dictionary[lang].title;
-        body = dictionary[lang].body(quantity, medName);
+    if (type === 'reminder') {
+        const medName = payload.data?.medName || 'Medication';
+        const quantity = payload.data?.quantity || '1';
+
+        return self.registration.showNotification(dictionary[lang].title, {
+            body: dictionary[lang].body(quantity, medName),
+            icon: '/icon_x192.png',
+            data: payload.data,
+            vibrate: [200, 100, 200],
+            requireInteraction: true,
+            silent: false
+        });
     }
 
-    return self.registration.showNotification(title, {
-        body: body,
+    if (type === 'low_stock') {
+        const medName = payload.data?.medName || 'Medication';
+        const quantity = payload.data?.quantity || '1';
+
+        return self.registration.showNotification(dictionary[lang].lowStockTitle, {
+            body: dictionary[lang].lowStockBody(quantity, medName),
+            icon: '/icon_x192.png',
+            data: payload.data,
+            vibrate: [200, 100, 200],
+            requireInteraction: true,
+            silent: false
+        });
+    }
+
+    // Standard Firebase Console notifications carry payload.notification and are
+    // displayed automatically by the Firebase Messaging SDK. Returning avoids duplicates.
+    if (payload.notification) {
+        return;
+    }
+
+    const title = payload.data?.title;
+    const body = payload.data?.body;
+    if (!title && !body) {
+        return;
+    }
+
+    return self.registration.showNotification(title || '', {
+        body: body || '',
         icon: '/icon_x192.png',
-        data: payload.data,
-        vibrate: [200, 100, 200],
-        requireInteraction: true,
-        silent: false
+        data: { ...(payload.data || {}), type: type || 'broadcast' }
     });
 });
 
@@ -88,19 +111,20 @@ self.addEventListener('notificationclick', (event) => {
     // 1. Close the notification immediately
     event.notification.close();
 
-    const reminderId = event.notification?.data?.reminderId || null;
+    const data = event.notification?.data?.FCM_MSG?.data || event.notification?.data || {};
     const action = event.action;
 
     console.log('Notification clicked. Action:', action);
 
     // 2. Determine the target URL
-    let targetUrl = '/reminders';
-
-    // Ensure we handle the base URL correctly for the PWA scope
     const urlBase = self.registration.scope.replace(/\/$/, '');
+    let targetUrl = `${urlBase}/medications`;
 
-    // Always use confirm action when clicking the notification
-    targetUrl = `${urlBase}/reminders?action=confirm&reminderId=${reminderId}&t=${Date.now()}`;
+    if (data.type === 'reminder') {
+        targetUrl = data.reminderId
+            ? `${urlBase}/reminders?action=confirm&reminderId=${data.reminderId}&t=${Date.now()}`
+            : `${urlBase}/reminders`;
+    }
 
     // 3. The "Focus or Open" Pattern
     const promiseChain = clients.matchAll({
