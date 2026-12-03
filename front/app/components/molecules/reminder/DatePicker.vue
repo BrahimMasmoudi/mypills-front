@@ -1,8 +1,8 @@
 <template>
   <v-menu v-model="dateMenu" :close-on-content-click="false" location="center">
-    <template #activator="{ props }">
+    <template #activator="{ props: activatorProps }">
       <v-text-field
-        v-bind="{ ...props, ...$attrs }"
+        v-bind="{ ...activatorProps, ...$attrs }"
         :model-value="dateRangeText"
         :label="t('reminderDialog.dateRange')"
         variant="outlined"
