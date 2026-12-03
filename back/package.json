@@ -24,7 +24,7 @@
   "main": "lib/index.js",
   "dependencies": {
     "@google-cloud/tasks": "^6.2.1",
-    "@google/genai": "^1.46.0",
+    "@google/genai": "^3.6.1",
     "@qualdesk/firestore-big-batch": "^0.0.2",
     "cors": "^2.8.6",
     "date-fns": "4.1.0",
