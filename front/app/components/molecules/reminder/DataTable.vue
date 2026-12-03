@@ -104,7 +104,7 @@
               variant="tonal"
               color="success"
               size="small"
-              :loading="getLoading(item, 'sent')"
+              :loading="getLoading(item, 'done')"
               :disabled="isAnyLoading(item)"
               @click="handleAction(item, 'finish-treatment', 'done')"
             />
@@ -166,31 +166,34 @@ const props = defineProps<{
 const emit = defineEmits(['delete', 'finish-treatment', 'edit'])
 const { t, locale } = useI18n()
 
-// Track loading per item group { "SicknessName": "done" | "failed" | "delete" | "edit" | null }
+// Track loading per item group { "id1,id2": "done" | "failed" | "delete" | "edit" | null }
 const loadingStates = ref<Record<string, string | null>>({})
+
+const getRowKey = (item: ReminderGroup) => item.ids.join(',')
 
 /**
  * Checks if a specific action is loading for a row
  */
 const getLoading = (item: ReminderGroup, action: string) =>
-    loadingStates.value[item.sicknessName] === action
+    loadingStates.value[getRowKey(item)] === action
 
 /**
  * Disables other buttons in the same row when one is loading
  */
 const isAnyLoading = (item: ReminderGroup) =>
-    !!loadingStates.value[item.sicknessName]
+    !!loadingStates.value[getRowKey(item)]
 
 /**
  * Handles clicks by setting local state and calling parent emitters
  */
 const handleAction = async (item: ReminderGroup, emitName: 'delete' | 'finish-treatment' | 'edit', status?: string) => {
   const actionKey = status || emitName
-  loadingStates.value[item.sicknessName] = actionKey
+  const rowKey = getRowKey(item)
+  loadingStates.value[rowKey] = actionKey
 
   // This callback is passed to the parent to reset the button spinner
   const done = () => {
-    loadingStates.value[item.sicknessName] = null
+    loadingStates.value[rowKey] = null
   }
 
   if (emitName === 'delete' || emitName === 'edit') {

@@ -27,7 +27,11 @@ export class UpdateRemindersStatus implements UpdateRemindersStatusUseCase {
                 if (!reminder) return
 
                 // Cancel scheduled task
-                await this.taskScheduler.cancelNotificationTask(id, reminder.scheduledTime)
+                try {
+                    await this.taskScheduler.cancelNotificationTask(id, reminder.scheduledTime)
+                } catch (error) {
+                    console.warn(`Failed to cancel notification task for reminder ${id}:`, error)
+                }
 
                 // Decrement inventory
                 if (reminder.medicationId) {
