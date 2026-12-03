@@ -36,8 +36,8 @@ describe('UpdateRemindersStatus Use Case', () => {
         }
 
         mockMedicationRepo = {
-            get: jest.fn().mockResolvedValue({ name: 'm1', quantity: 10 } as any),
-            decrement: jest.fn().mockResolvedValue(undefined),
+            get: jest.fn().mockResolvedValue({ name: 'm1', quantity: 10, unit: 'pills' } as any),
+            decrement: jest.fn().mockResolvedValue({ previousQuantity: 10, newQuantity: 9 }),
         } as any
 
         mockUserRepo = {
@@ -118,29 +118,27 @@ describe('UpdateRemindersStatus Use Case', () => {
     it('should send low stock notification when quantity <= 3 and not in app', async () => {
         // Arrange
         const mockIds = ['rem-1']
-        mockMedicationRepo.get
-            .mockResolvedValueOnce({ name: 'm1', quantity: 4 } as any) // initial
-            .mockResolvedValueOnce({ name: 'm1', quantity: 3 } as any) // updated
+        mockMedicationRepo.get.mockResolvedValueOnce({ name: 'm1', quantity: 4, unit: 'pills' } as any)
+        mockMedicationRepo.decrement.mockResolvedValueOnce({ previousQuantity: 4, newQuantity: 3 })
 
         // Act
         await useCase.execute(mockIds, 'done', false)
 
         // Assert
-        expect(mockNotificationGateway.sendLowStockNotification).toHaveBeenCalledWith('token-123', 'm1', 3)
+        expect(mockNotificationGateway.sendLowStockNotification).toHaveBeenCalledWith('token-123', 'm1', 3, 'pills')
     })
 
     it('should still complete and decrement inventory if cancelling a notification task throws', async () => {
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
         mockScheduler.cancelNotificationTask.mockRejectedValueOnce(new Error('NOT_FOUND'))
-        mockMedicationRepo.get
-            .mockResolvedValueOnce({ name: 'm1', quantity: 4 } as any)
-            .mockResolvedValueOnce({ name: 'm1', quantity: 3 } as any)
+        mockMedicationRepo.get.mockResolvedValueOnce({ name: 'm1', quantity: 4, unit: 'pills' } as any)
+        mockMedicationRepo.decrement.mockResolvedValueOnce({ previousQuantity: 4, newQuantity: 3 })
 
         const result = await useCase.execute(['rem-1'], 'done', true)
 
         expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(['rem-1'], 'done')
         expect(mockMedicationRepo.decrement).toHaveBeenCalledTimes(1)
-        expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3 })
+        expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3, unit: 'pills' })
         expect(warnSpy).toHaveBeenCalled()
         warnSpy.mockRestore()
     })
@@ -148,15 +146,45 @@ describe('UpdateRemindersStatus Use Case', () => {
     it('should NOT send low stock notification when in app', async () => {
         // Arrange
         const mockIds = ['rem-1']
-        mockMedicationRepo.get
-            .mockResolvedValueOnce({ name: 'm1', quantity: 4 } as any) // initial
-            .mockResolvedValueOnce({ name: 'm1', quantity: 3 } as any) // updated
+        mockMedicationRepo.get.mockResolvedValueOnce({ name: 'm1', quantity: 4, unit: 'pills' } as any)
+        mockMedicationRepo.decrement.mockResolvedValueOnce({ previousQuantity: 4, newQuantity: 3 })
 
         // Act
         const result = await useCase.execute(mockIds, 'done', true)
 
         // Assert
         expect(mockNotificationGateway.sendLowStockNotification).not.toHaveBeenCalled()
-        expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3 })
+        expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3, unit: 'pills' })
+    })
+
+    it('triggers low stock once when crossing ml threshold and stays silent when already at or below threshold', async () => {
+        mockRepo.getById.mockResolvedValue({
+            reminderId: 'rem-ml',
+            scheduledTime: new Date('2026-02-10T10:00:00Z'),
+            userId: 'u1',
+            medName: 'Sirop',
+            medicationId: 'med-ml',
+            quantity: 10,
+            status: 'pending',
+        } as any)
+        mockMedicationRepo.get.mockResolvedValue({
+            name: 'Sirop',
+            quantity: 25,
+            unitsPerBox: 150,
+            unit: 'ml',
+        } as any)
+        mockMedicationRepo.decrement
+            .mockResolvedValueOnce({ previousQuantity: 25, newQuantity: 15 })
+            .mockResolvedValueOnce({ previousQuantity: 0, newQuantity: 0 })
+
+        // Threshold for 150 ml bottle, 10 ml dose = max(15, 20, round(150 * 0.15) = 23) = 23
+        const firstResult = await useCase.execute(['rem-ml'], 'done', false)
+        expect(firstResult).toEqual([{ medicationName: 'Sirop', remainingQuantity: 15, unit: 'ml' }])
+        expect(mockNotificationGateway.sendLowStockNotification).toHaveBeenCalledWith('token-123', 'Sirop', 15, 'ml')
+
+        mockNotificationGateway.sendLowStockNotification.mockClear()
+        const repeatedResult = await useCase.execute(['rem-ml'], 'done', false)
+        expect(repeatedResult).toEqual([])
+        expect(mockNotificationGateway.sendLowStockNotification).not.toHaveBeenCalled()
     })
 })

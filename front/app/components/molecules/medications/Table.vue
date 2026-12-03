@@ -58,7 +58,7 @@
           :color="item.expired ? 'error' : 'primary'"
           variant="flat"
         >
-          {{ item.quantity }}
+          {{ item.quantity }}{{ item.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}
         </v-chip>
       </div>
     </template>
@@ -83,7 +83,7 @@
           variant="tonal"
           color="warning"
           class="mr-2 action-btn"
-          :disabled="item.quantity <= 1"
+          :disabled="item.quantity <= 0"
           :loading="loadingStates[item.medicationId]?.decrement"
           @click.stop="handleDecrement(item)"
         />
@@ -208,14 +208,18 @@ const stopLoading = (id: string, action: 'increment' | 'decrement' | 'delete' | 
   }
 }
 
+const getStep = (item: Medication) => (item.unit === 'ml' ? 5 : 1)
+
 const handleIncrement = (item: Medication) => {
   startLoading(item.medicationId, 'increment')
-  emit('increment-pills', item, 1, () => stopLoading(item.medicationId, 'increment'))
+  emit('increment-pills', item, getStep(item), () => stopLoading(item.medicationId, 'increment'))
 }
 
 const handleDecrement = (item: Medication) => {
+  const amount = Math.min(getStep(item), item.quantity)
+  if (amount <= 0) return
   startLoading(item.medicationId, 'decrement')
-  emit('decrement-pills', item, 1, () => stopLoading(item.medicationId, 'decrement'))
+  emit('decrement-pills', item, amount, () => stopLoading(item.medicationId, 'decrement'))
 }
 
 const confirmDelete = async (item: Medication) => {

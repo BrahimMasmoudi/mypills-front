@@ -49,14 +49,20 @@
     "choose-date-title": "Choose a date",
     "quantity": "Quantity",
     "packages": "Packages",
+    "bottles": "Bottles",
     "pillsPerBox": "Pills/Box",
+    "mlPerBottle": "ml / Bottle",
+    "unitPills": "Pills",
     "noResults": "No results for",
     "total": "Total:"
   },
   "dialogUpdateUnits": {
     "title": "Box Size",
+    "titleMl": "Bottle Volume",
     "subtitle": "Update the number of pills per box",
-    "label": "Pills per box"
+    "subtitleMl": "Update the volume (ml) per bottle",
+    "label": "Pills per box",
+    "labelMl": "ml per bottle"
   },
   "meds": {
     "all": "All",
@@ -71,12 +77,17 @@
     "expiryDate": "Expiry Date",
     "actions": "Actions",
     "addBox": "Add a Box (+{count})",
+    "addBottle": "Add a Bottle (+{count} ml)",
     "updateBox": "Edit Box Size",
+    "updateBottle": "Edit Bottle Volume",
     "removeBox": "Remove a Box (-{count})",
+    "removeBottle": "Remove a Bottle (-{count} ml)",
     "delete": "Delete",
     "numberOfBoxes": "Box | Boxes",
     "pills": "Pill | Pills",
+    "ml": "ml",
     "lowStockWarning": "Low Stock Warning ⚠️: You only have {count} pills of {name} left. Please restock soon!",
+    "lowStockWarningMl": "Low Stock Warning ⚠️: You only have {count} ml of {name} left. Please restock soon!",
     "toast": {
       "updated": "Box size updated successfully",
       "error": "Failed to update box size"
@@ -219,8 +230,10 @@
     "maxDurationHint": "Maximum treatment duration is {days} days",
     "maxDosesHint": "Maximum {count} doses reached",
     "insufficientStockShort": "Insufficient Stock",
+    "available": "available",
     "inventoryWarningTitle": "Insufficient Stock",
     "inventoryWarningMessage": "You need {needed} pills for this treatment, but you only have {available} left. Do you want to create the reminder anyway?",
+    "inventoryWarningMessageMl": "You need {needed} ml for this treatment, but you only have {available} ml left. Do you want to create the reminder anyway?",
     "toast": {
       "success": "The reminder is created successfully",
       "error": "An error happened while creating the reminder",
@@ -361,6 +374,7 @@
   "reminderConfirmation": {
     "title": "Medication Confirmation",
     "message": "It's time to take {quantity}x {medName}. Did you take it?",
+    "messageMl": "It's time to take {quantity} ml of {medName}. Did you take it?",
     "taken": "Yes, I took it",
     "postpone1h": "In 1 hour",
     "postponeLater": "Later..."

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { httpsCallable } from 'firebase/functions'
-import type { Medication } from '~/types/medication'
+import type { Medication, MedicationUnit } from '~/types/medication'
 import { collection, orderBy, query, where, doc } from 'firebase/firestore'
 import { logEvent } from '@firebase/analytics'
 import type { GetMedicationDetailsResponse } from '../types/api'
@@ -179,14 +179,20 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
         return data.reply
     }
 
-    const findDuplicateMedication = (list: Medication[], name: string, expiryDate: Date): Medication | null => {
+    const findDuplicateMedication = (
+        list: Medication[],
+        name: string,
+        expiryDate: Date,
+        unit: MedicationUnit = 'pills'
+    ): Medication | null => {
         const targetMonth = expiryDate.getMonth()
         const targetYear = expiryDate.getFullYear()
         const duplicate = list.find((med) => {
             const medDate = ensureDate(med.expiryDate)
             return med.name.toLowerCase() === name.toLowerCase() &&
                 medDate.getMonth() === targetMonth &&
-                medDate.getFullYear() === targetYear
+                medDate.getFullYear() === targetYear &&
+                (med.unit ?? 'pills') === unit
         })
         return duplicate || null
     }

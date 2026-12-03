@@ -49,14 +49,20 @@
     "choose-date-title": "Choisir une date",
     "quantity": "Quantité",
     "packages": "Boîtes",
+    "bottles": "Flacons",
     "pillsPerBox": "Comprimés par boîte",
+    "mlPerBottle": "ml / Flacon",
+    "unitPills": "Comprimés",
     "noResults": "Aucun résultat pour",
     "total": "Total :"
   },
   "dialogUpdateUnits": {
     "title": "Taille de la boîte",
+    "titleMl": "Volume du flacon",
     "subtitle": "Mettre à jour le nombre de comprimés par boîte",
-    "label": "Comprimés par boîte"
+    "subtitleMl": "Mettre à jour le volume (ml) par flacon",
+    "label": "Comprimés par boîte",
+    "labelMl": "ml par flacon"
   },
   "meds": {
     "all": "Tous",
@@ -71,12 +77,17 @@
     "expiryDate": "Date d'expiration",
     "actions": "Actions",
     "addBox": "Ajouter une Boîte (+{count})",
+    "addBottle": "Ajouter un Flacon (+{count} ml)",
     "updateBox": "Modifier la taille de la boîte",
+    "updateBottle": "Modifier le volume du flacon",
     "removeBox": "Retirer une Boîte (-{count})",
+    "removeBottle": "Retirer un Flacon (-{count} ml)",
     "delete": "Supprimer",
     "numberOfBoxes": "Boite | Boites",
     "pills": "Comprimé | Comprimés",
+    "ml": "ml",
     "lowStockWarning": "Alerte Stock Bas ⚠️: Il ne vous reste que {count} comprimés de {name}. Pensez à vous réapprovisionner !",
+    "lowStockWarningMl": "Alerte Stock Bas ⚠️: Il ne vous reste que {count} ml de {name}. Pensez à vous réapprovisionner !",
     "toast": {
       "updated": "Taille de la boîte mise à jour avec succès",
       "error": "Échec de la mise à jour de la taille de la boîte"
@@ -219,8 +230,10 @@
     "maxDurationHint": "La durée maximale du traitement est de {days} jours",
     "maxDosesHint": "Maximum {count} doses atteint",
     "insufficientStockShort": "Stock Insuffisant",
+    "available": "disponible",
     "inventoryWarningTitle": "Stock Insuffisant",
     "inventoryWarningMessage": "Vous avez besoin de {needed} comprimés pour ce traitement, mais vous n'en avez que {available}. Voulez-vous quand même créer le rappel ?",
+    "inventoryWarningMessageMl": "Vous avez besoin de {needed} ml pour ce traitement, mais vous n'en avez que {available} ml. Voulez-vous quand même créer le rappel ?",
     "toast": {
       "success": "Le rappel a été créé avec succès",
       "error": "Une erreur est survenue lors de la création du rappel",
@@ -361,6 +374,7 @@
   "reminderConfirmation": {
     "title": "Confirmation de prise",
     "message": "C'est l'heure de prendre {quantity}x {medName}. L'avez-vous pris ?",
+    "messageMl": "C'est l'heure de prendre {quantity} ml de {medName}. L'avez-vous pris ?",
     "taken": "Oui, c'est fait",
     "postpone1h": "Dans 1 heure",
     "postponeLater": "Plus tard..."

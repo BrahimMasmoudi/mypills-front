@@ -69,6 +69,10 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
             }),
             firestore: {
                 batch: jest.fn().mockReturnValue(mockBatch),
+                runTransaction: jest.fn(async (fn: any) => fn({
+                    get: mockDoc.get,
+                    update: mockDoc.update,
+                })),
             },
         }
 
@@ -128,15 +132,16 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
         it('should decrement the quantity', async () => {
             mockDoc.get.mockResolvedValue({
                 exists: true,
-                data: () => ({ uid: fakeAuth.uid }),
+                data: () => ({ uid: fakeAuth.uid, quantity: 5 }),
                 ref: mockDoc,
             })
 
-            await adapter.decrement(testMedication, fakeAuth)
+            const result = await adapter.decrement(testMedication, fakeAuth)
 
             expect(mockCollection.doc).toHaveBeenCalledWith(testMedication.medicationId)
-            expect(mockDoc.update).toHaveBeenCalledWith({
-                quantity: FieldValue.increment(-1),
+            expect(result).toEqual({ previousQuantity: 5, newQuantity: 4 })
+            expect(mockDoc.update).toHaveBeenCalledWith(mockDoc, {
+                quantity: 4,
                 updatedAt: expect.any(Date),
             })
         })

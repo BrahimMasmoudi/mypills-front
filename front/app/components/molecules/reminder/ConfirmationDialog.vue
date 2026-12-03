@@ -24,7 +24,7 @@
             {{ t('reminderConfirmation.title') }}
           </v-card-title>
           <div class="text-body-1 text-medium-emphasis mt-2">
-            {{ t('reminderConfirmation.message', { medName: item.medName, quantity: item.quantity }) }}
+            {{ t(item.unit === 'ml' ? 'reminderConfirmation.messageMl' : 'reminderConfirmation.message', { medName: item.medName, quantity: item.quantity }) }}
           </div>
         </div>
       </div>

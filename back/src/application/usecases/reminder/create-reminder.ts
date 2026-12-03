@@ -25,6 +25,7 @@ export class CreateReminder {
                     userId,
                     medName: request.medication.name,
                     medicationId: request.medication.medicationId,
+                    unit: request.medication.unit ?? 'pills',
                     quantity: dose.quantity,
                     scheduledTime,
                     status: 'pending',

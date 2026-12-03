@@ -90,7 +90,7 @@
                 <div>
                   <div class="text-caption text-medium-emphasis">{{ t('meds.quantity') }}</div>
                   <div class="text-body-2 font-weight-bold">
-                    {{ displayQuantity }} {{ getTranslatedForm(displayQuantity, details?.form) || t('meds.pills', displayQuantity) }}
+                    {{ displayQuantity }} {{ data.unit === 'ml' ? t('meds.ml') : (getTranslatedForm(displayQuantity, details?.form) || t('meds.pills', displayQuantity)) }}
                   </div>
                 </div>
               </div>

@@ -62,4 +62,16 @@ describe('decrementPills HTTPS Function', () => {
             auth: mockAuth,
         } as any)).rejects.toThrow('Could not decrement medication')
     })
+
+    it('should throw invalid-argument when amount is 0 or negative', async () => {
+        const wrapped = testEnv.wrap(functions.decrementMedication)
+        await expect(wrapped({
+            data: { medication: { medicationId: 'med-123' }, amount: 0 },
+            auth: mockAuth,
+        } as any)).rejects.toThrow('Decrement amount must be a positive finite number.')
+        await expect(wrapped({
+            data: { medication: { medicationId: 'med-123' }, amount: -5 },
+            auth: mockAuth,
+        } as any)).rejects.toThrow('Decrement amount must be a positive finite number.')
+    })
 })

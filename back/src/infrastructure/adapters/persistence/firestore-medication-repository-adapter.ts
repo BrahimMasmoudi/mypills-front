@@ -5,6 +5,7 @@ import { FieldValue, CollectionReference } from 'firebase-admin/firestore'
 import { HttpsError } from 'firebase-functions/v2/https'
 import { GetMedicationDetailsResponse } from '../../../types/medicationApi'
 import { AuthData } from 'firebase-functions/v2/tasks'
+import { parseMedicationPresentation } from '../../../utils/mapper'
 
 export class FirestoreMedicationRepositoryAdapter implements MedicationRepository {
     private readonly collection: CollectionReference
@@ -56,6 +57,9 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
     }
 
     async increment(medication: Medication, auth: AuthData, amount = 1): Promise<void> {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            throw new HttpsError('invalid-argument', 'Increment amount must be a positive finite number.')
+        }
         const docRef = await this.getSecureDocRef(medication.medicationId, auth)
         await docRef.update({
             quantity: FieldValue.increment(amount),
@@ -63,11 +67,32 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
         })
     }
 
-    async decrement(medication: Medication, auth: AuthData, amount = 1): Promise<void> {
-        const docRef = await this.getSecureDocRef(medication.medicationId, auth)
-        await docRef.update({
-            quantity: FieldValue.increment(-amount),
-            updatedAt: new Date(),
+    async decrement(
+        medication: Medication,
+        auth: AuthData,
+        amount = 1
+    ): Promise<{ previousQuantity: number, newQuantity: number }> {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            throw new HttpsError('invalid-argument', 'Decrement amount must be a positive finite number.')
+        }
+        const docRef = this.collection.doc(medication.medicationId)
+        return await this.connector.firestore.runTransaction(async (transaction) => {
+            const doc = await transaction.get(docRef)
+            if (!doc.exists) {
+                throw new HttpsError('not-found', 'Medication not found.')
+            }
+            const data = doc.data() as Medication
+            if (data.uid !== auth.uid) {
+                throw new HttpsError('permission-denied', 'You do not own this medication.')
+            }
+
+            const previousQuantity = Number(data.quantity) || 0
+            const newQuantity = Math.max(0, previousQuantity - amount)
+            transaction.update(docRef, {
+                quantity: newQuantity,
+                updatedAt: new Date(),
+            })
+            return { previousQuantity, newQuantity }
         })
     }
 
@@ -138,9 +163,26 @@ export class FirestoreMedicationRepositoryAdapter implements MedicationRepositor
             .limit(30)
             .get()
 
-        return snapshot.docs.map((doc) => ({
-            id: doc.id,
-            ...(doc.data() as GetMedicationDetailsResponse),
-        }))
+        return snapshot.docs.map((doc) => {
+            const data = doc.data() as GetMedicationDetailsResponse
+            const details = data.details
+            if (details && !details.unit) {
+                const parsed = parseMedicationPresentation(details.presentations?.[0]?.label, details.form)
+                return {
+                    id: doc.id,
+                    ...data,
+                    details: {
+                        ...details,
+                        unit: parsed.unit,
+                        quantity: parsed.quantity > 1 ? parsed.quantity : (details.quantity || parsed.quantity),
+                    },
+                }
+            }
+
+            return {
+                id: doc.id,
+                ...data,
+            }
+        })
     }
 }

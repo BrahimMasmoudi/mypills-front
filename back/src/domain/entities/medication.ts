@@ -1,3 +1,5 @@
+export type MedicationUnit = 'pills' | 'ml'
+
 export type Medication = {
     medicationId: string
     uid: string
@@ -8,6 +10,7 @@ export type Medication = {
     quantity: number
     unitsPerBox?: number
     numberOfBoxes: number
+    unit?: MedicationUnit
     image: string
     email: string
     details?: MedicationDetails
@@ -36,4 +39,5 @@ export type MedicationDetails = {
         price: number | null
     }[]
     quantity: number
+    unit?: MedicationUnit
 }

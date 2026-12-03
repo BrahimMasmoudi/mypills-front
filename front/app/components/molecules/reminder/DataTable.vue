@@ -79,7 +79,9 @@
             />
             <span class="text-caption font-weight-black text-white">{{ dose.time }}</span>
             <v-divider vertical class="mx-2 border-opacity-50" color="white"/>
-            <span class="text-caption font-weight-medium text-white opacity-90">{{ dose.quantity }}x</span>
+            <span class="text-caption font-weight-medium text-white opacity-90">
+              {{ dose.unit === 'ml' ? `${dose.quantity} ${t('meds.ml')}` : `${dose.quantity}x` }}
+            </span>
           </v-sheet>
         </div>
       </template>

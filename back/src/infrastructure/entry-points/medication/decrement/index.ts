@@ -15,11 +15,15 @@ export const decrementMedication = onCall({ region: 'europe-west3', enforceAppCh
     const decrementMedicationUseCase = new DecrementMedication(medicationRepo)
 
     const medication = data.medication as Medication
-    const amount = data.amount as number || 1
+    const amount = data?.amount === undefined ? 1 : Number(data.amount)
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new HttpsError('invalid-argument', 'Decrement amount must be a positive finite number.')
+    }
     try {
         await decrementMedicationUseCase.execute(medication, auth, amount)
         return { success: true }
     } catch (error) {
+        if (error instanceof HttpsError) throw error
         throw new HttpsError('internal', 'Could not decrement medication')
     }
 })

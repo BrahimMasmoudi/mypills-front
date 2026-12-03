@@ -1,8 +1,9 @@
-import type { Medication } from '~/types/medication'
+import type { Medication, MedicationUnit } from '~/types/medication'
 
 export interface Dose {
     time: string
     quantity: number
+    unit?: MedicationUnit
 }
 
 export interface CreateReminderRequest {
@@ -22,6 +23,7 @@ export interface Reminder {
     userId: string
     medName: string
     medicationId: string
+    unit?: MedicationUnit
     quantity: string | number
     scheduledTime: Date
     status: ReminderStatus
@@ -29,6 +31,7 @@ export interface Reminder {
 
 export interface MedicationInfo {
     name: string
+    unit?: MedicationUnit
     doses: Dose[]
 }
 

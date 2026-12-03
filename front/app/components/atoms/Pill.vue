@@ -149,7 +149,7 @@
         size="x-small"
         data-cy="decrement-button"
         :loading="loadingAction === 'decrement'"
-        :disabled="medication.quantity <= 1 || loadingAction !== null"
+        :disabled="medication.quantity <= 0 || loadingAction !== null"
         @click.stop="handleDecrement"
       />
 
@@ -172,7 +172,7 @@
         <span
           class="font-weight-bold primary--text line-height-1"
           :class="$device.isMobile ? 'text-subtitle-2' : 'text-subtitle-1'"
-        >{{ medication.quantity }}</span>
+        >{{ medication.quantity }}{{ medication.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}</span>
 
       </div>
 
@@ -253,16 +253,20 @@ const toggleEdit = () => {
 
 
 
+const stepAmount = computed(() => (medication.unit === 'ml' ? 5 : 1))
+
 const handleIncrement = () => {
   loadingAction.value = 'increment'
-  emit('increment-pills', medication, 1, () => {
+  emit('increment-pills', medication, stepAmount.value, () => {
     loadingAction.value = null
   })
 }
 
 const handleDecrement = () => {
+  const amount = Math.min(stepAmount.value, medication.quantity)
+  if (amount <= 0) return
   loadingAction.value = 'decrement'
-  emit('decrement-pills', medication, 1, () => {
+  emit('decrement-pills', medication, amount, () => {
     loadingAction.value = null
   })
 }

@@ -69,6 +69,10 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
 
         mockFirestore = {
             batch: jest.fn().mockReturnValue(mockBatch),
+            runTransaction: jest.fn(async (fn: any) => fn({
+                get: mockGet,
+                update: mockUpdate,
+            })),
         }
 
         mockConnector = {
@@ -133,6 +137,26 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
             await expect(adapter.increment(medication, fakeAuth))
                 .rejects.toThrow('You do not own this medication.')
         })
+
+        it('should decrement atomically and clamp quantity at 0', async () => {
+            mockGet.mockResolvedValueOnce({
+                exists: true,
+                data: () => ({ uid: 'user-456', quantity: 3 }),
+            })
+            const medication = createFakeMedication({ quantity: 3, unit: 'ml' })
+            const res = await adapter.decrement(medication, fakeAuth, 5)
+            expect(res).toEqual({ previousQuantity: 3, newQuantity: 0 })
+            expect(mockUpdate).toHaveBeenCalledWith(
+                expect.any(Object),
+                expect.objectContaining({ quantity: 0 })
+            )
+        })
+
+        it('should reject non-positive increment or decrement amounts', async () => {
+            const medication = createFakeMedication()
+            await expect(adapter.increment(medication, fakeAuth, 0)).rejects.toThrow('Increment amount must be a positive finite number.')
+            await expect(adapter.decrement(medication, fakeAuth, -2)).rejects.toThrow('Decrement amount must be a positive finite number.')
+        })
     })
 
     describe('setExpiredStatus', () => {
@@ -165,6 +189,26 @@ describe('FirestoreMedicationRepositoryAdapter', () => {
 
             const result = await adapter.fetchTunisianMedications('Doli')
             expect(result[0]).toEqual({ id: 'tun-1', name: 'Doliprane' })
+        })
+        it('should enrich Tunisian medications with parsed ml unit and quantity when unit is absent', async () => {
+            mockGet.mockResolvedValueOnce({
+                docs: [{
+                    id: 'tun-2',
+                    data: () => ({
+                        name: 'SIROP TEST',
+                        cis: '123',
+                        details: {
+                            form: 'sirop',
+                            presentations: [{ label: 'FL/60ML', barcode13: 1, refundRate: '', price: null }],
+                            quantity: 1,
+                        },
+                    }),
+                }],
+            })
+
+            const result = await adapter.fetchTunisianMedications('SIR')
+            expect(result[0].details.unit).toBe('ml')
+            expect(result[0].details.quantity).toBe(60)
         })
     })
 })

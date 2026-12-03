@@ -142,12 +142,31 @@
             />
           </v-menu>
 
+          <!-- Unit Toggle (Pills vs ml) -->
+          <v-btn-toggle
+            v-model="medication.unit"
+            mandatory
+            color="primary"
+            variant="outlined"
+            density="compact"
+            rounded="pill"
+            class="w-100 d-flex"
+            data-cy="unit-toggle"
+          >
+            <v-btn value="pills" class="flex-grow-1 text-capitalize font-weight-bold" prepend-icon="mdi-pill">
+              {{ t('dialogCreate.unitPills') }}
+            </v-btn>
+            <v-btn value="ml" class="flex-grow-1 text-none font-weight-bold" prepend-icon="mdi-flask-outline">
+              {{ t('meds.ml') }}
+            </v-btn>
+          </v-btn-toggle>
+
           <!-- Quantity -->
           <v-row>
             <v-col cols="6">
               <v-text-field
                 v-model.number="medication.numberOfBoxes"
-                :label="t('dialogCreate.packages')"
+                :label="medication.unit === 'ml' ? t('dialogCreate.bottles') : t('dialogCreate.packages')"
                 type="number"
                 min="1"
                 variant="outlined"
@@ -161,22 +180,23 @@
             </v-col>
             <v-col cols="6">
               <v-text-field
+                ref="desktopUnitsInputRef"
                 v-model.number="medication.unitsPerBox"
-                :label="t('dialogCreate.pillsPerBox')"
+                :label="medication.unit === 'ml' ? t('dialogCreate.mlPerBottle') : t('dialogCreate.pillsPerBox')"
                 type="number"
                 min="1"
                 variant="outlined"
                 color="primary"
                 hide-details="auto"
                 rounded="lg"
-                prepend-inner-icon="mdi-pill"
+                :prepend-inner-icon="medication.unit === 'ml' ? 'mdi-flask-outline' : 'mdi-pill'"
                 data-cy="pills-per-box-input"
                 class="font-weight-medium elegant-input"
               />
             </v-col>
           </v-row>
           <div class="text-caption text-medium-emphasis text-center">
-            {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ t('meds.pills', medication.quantity) }}
+            {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ medication.unit === 'ml' ? t('meds.ml') : t('meds.pills', medication.quantity) }}
           </div>
         </div>
       </v-card-text>
@@ -360,12 +380,31 @@
           />
         </v-menu>
 
+        <!-- Unit Toggle (Pills vs ml) -->
+        <v-btn-toggle
+          v-model="medication.unit"
+          mandatory
+          color="primary"
+          variant="outlined"
+          density="compact"
+          rounded="pill"
+          class="w-100 d-flex"
+          data-cy="unit-toggle-mobile"
+        >
+          <v-btn value="pills" class="flex-grow-1 text-capitalize font-weight-bold" prepend-icon="mdi-pill">
+            {{ t('dialogCreate.unitPills') }}
+          </v-btn>
+          <v-btn value="ml" class="flex-grow-1 text-none font-weight-bold" prepend-icon="mdi-flask-outline">
+            {{ t('meds.ml') }}
+          </v-btn>
+        </v-btn-toggle>
+
         <!-- Quantity -->
         <v-row>
           <v-col cols="6">
             <v-text-field
               v-model.number="medication.numberOfBoxes"
-              :label="t('dialogCreate.packages')"
+              :label="medication.unit === 'ml' ? t('dialogCreate.bottles') : t('dialogCreate.packages')"
               type="number"
               min="1"
               variant="outlined"
@@ -379,22 +418,23 @@
           </v-col>
           <v-col cols="6">
             <v-text-field
+              ref="mobileUnitsInputRef"
               v-model.number="medication.unitsPerBox"
-              :label="t('dialogCreate.pillsPerBox')"
+              :label="medication.unit === 'ml' ? t('dialogCreate.mlPerBottle') : t('dialogCreate.pillsPerBox')"
               type="number"
               min="1"
               variant="outlined"
               color="primary"
               hide-details="auto"
               rounded="lg"
-              prepend-inner-icon="mdi-pill"
+              :prepend-inner-icon="medication.unit === 'ml' ? 'mdi-flask-outline' : 'mdi-pill'"
               data-cy="pills-per-box-input-mobile"
               class="font-weight-medium elegant-input"
             />
           </v-col>
         </v-row>
         <div class="text-caption text-medium-emphasis text-center">
-          {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ t('meds.pills', medication.quantity) }}
+          {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ medication.unit === 'ml' ? t('meds.ml') : t('meds.pills', medication.quantity) }}
         </div>
       </div>
 
@@ -457,6 +497,8 @@ const loading = ref(false)
 const dateMenuIsOpen = ref(false)
 const isScannerOpen = ref(false)
 const isMenuOpen = ref(false)
+const desktopUnitsInputRef = ref<{ focus?: () => void } | null>(null)
+const mobileUnitsInputRef = ref<{ focus?: () => void } | null>(null)
 
 const searchLoading = ref(false)
 const searchQuery = ref('')
@@ -485,6 +527,7 @@ const medication = ref<Omit<Medication, 'name'> & { name: string | null }>({
   quantity: 1,
   unitsPerBox: 1,
   numberOfBoxes: 1,
+  unit: 'pills',
   name: null,
   bareCode: '',
   medicationId: crypto.randomUUID(),
@@ -565,20 +608,21 @@ const onBarcodeDetected = async (code: string) => {
       medication.value.name = data.name
       medication.value.details = data.details
 
-      // 3. Set quantity details FIRST so they are available for duplicate check/increment
-      if (data.details?.quantity) {
-        medication.value.unitsPerBox = data.details.quantity
-      } else {
-        medication.value.unitsPerBox = 1
-      }
+      // 3. Set unit and quantity details FIRST so they are available for duplicate check/increment
+      const scannedUnit = data.details?.unit ?? 'pills'
+      const scannedQuantity = data.details?.quantity || 1
+
+      medication.value.unit = scannedUnit
+      medication.value.unitsPerBox = scannedQuantity
       medication.value.numberOfBoxes = 1
-      medication.value.quantity = medication.value.unitsPerBox * medication.value.numberOfBoxes
+      medication.value.quantity = scannedQuantity
 
       // 4. Check for duplicate medication
       const duplicate = medicationsStore.findDuplicateMedication(
           medications,
           data.name,
-          medication.value.expiryDate
+          medication.value.expiryDate,
+          scannedUnit
       )
 
       if (duplicate) {
@@ -591,7 +635,7 @@ const onBarcodeDetected = async (code: string) => {
         })
 
         if (result === 'increment') {
-          // Increment by the quantity of the scanned/selected medication (e.g., 30)
+          // Increment by the quantity of the scanned/selected medication (e.g., 30 or 60 ml)
           try {
             await medicationsStore.incrementPills(duplicate, medication.value.quantity)
             close('success')
@@ -604,8 +648,14 @@ const onBarcodeDetected = async (code: string) => {
           medication.value.name = null
           medication.value.bareCode = ''
           medication.value.expiryDate = new Date()
+          medication.value.unit = 'pills'
           // Reset quantity fields if canceled? Or leave them as is since name is cleared
         }
+      } else if (scannedUnit === 'ml' && scannedQuantity <= 1) {
+        isScannerOpen.value = false
+        await nextTick()
+        const inputRef = $device.isDesktop ? desktopUnitsInputRef.value : mobileUnitsInputRef.value
+        inputRef?.focus?.()
       } else {
         await performCreation()
       }
@@ -681,13 +731,19 @@ const onMedicationSelect = (val: any) => {
     medication.value.name = val.name
     medication.value.details = val.details
 
-    if (val.details?.quantity) {
-      medication.value.unitsPerBox = val.details.quantity
-    } else {
-      medication.value.unitsPerBox = 1
-    }
+    const selectedUnit = val.details?.unit ?? 'pills'
+    const selectedQty = val.details?.quantity || 1
+    medication.value.unit = selectedUnit
+    medication.value.unitsPerBox = selectedQty
     medication.value.numberOfBoxes = 1
     // Quantity update handled by watcher
+
+    if (selectedUnit === 'ml' && selectedQty <= 1) {
+      nextTick(() => {
+        const inputRef = $device.isDesktop ? desktopUnitsInputRef.value : mobileUnitsInputRef.value
+        inputRef?.focus?.()
+      })
+    }
   } else if (typeof val === 'string') {
     medication.value.name = val
     medication.value.details = undefined

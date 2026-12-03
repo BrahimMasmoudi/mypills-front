@@ -76,7 +76,12 @@
                 class="premium-input"
               >
                 <template #item="{ props, item }">
-                  <v-list-item v-bind="props" :subtitle="`${item.raw.quantity} pills available`" />
+                  <v-list-item
+                    v-bind="props"
+                    :subtitle="item.raw.unit === 'ml'
+                      ? `${item.raw.quantity} ${t('meds.ml')} ${t('reminderDialog.available')}`
+                      : `${item.raw.quantity} ${t('meds.pills', item.raw.quantity)} ${t('reminderDialog.available')}`"
+                  />
                 </template>
               </v-select>
             </div>
@@ -147,7 +152,7 @@
                   {{ t('reminderDialog.insufficientStockShort') }}
                 </div>
                 <div class="text-caption">
-                  {{ t('reminderDialog.inventoryWarningMessage', {
+                  {{ t(form.medication?.unit === 'ml' ? 'reminderDialog.inventoryWarningMessageMl' : 'reminderDialog.inventoryWarningMessage', {
                     needed: totalPillsNeeded,
                     available: form.medication?.quantity || 0
                   }) }}
@@ -177,15 +182,16 @@
                       icon="mdi-minus"
                       variant="text"
                       size="x-small"
-                      @click="item.quantity = Math.max(1, item.quantity - 1)"
+                      @click="item.quantity = Math.max(1, item.quantity - doseStep)"
                     />
-                    <div class="mx-3 font-weight-bold" style="min-width: 20px; text-align: center">{{ item.quantity }}
+                    <div class="mx-3 font-weight-bold" style="min-width: 20px; text-align: center">
+                      {{ item.quantity }}{{ form.medication?.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}
                     </div>
                     <v-btn
                       icon="mdi-plus"
                       variant="text"
                       size="x-small"
-                      @click="item.quantity++"
+                      @click="item.quantity += doseStep"
                     />
                   </div>
 
@@ -226,19 +232,19 @@
                       size="x-small"
                       density="comfortable"
                       color="primary"
-                      @click="item.quantity = Math.max(1, item.quantity - 1)"
+                      @click="item.quantity = Math.max(1, item.quantity - doseStep)"
                     />
                     <div
                       class="mx-1 font-weight-black text-primary text-center"
                       style="min-width: 18px; font-size: 13px;"
-                    >{{ item.quantity }}</div>
+                    >{{ item.quantity }}{{ form.medication?.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}</div>
                     <v-btn
                       icon="mdi-plus"
                       variant="text"
                       size="x-small"
                       density="comfortable"
                       color="primary"
-                      @click="item.quantity++"
+                      @click="item.quantity += doseStep"
                     />
                   </div>
 
@@ -427,13 +433,27 @@ const isFormInvalid = computed(() => {
   return !hasMed || !validDate || !validDoses || !hasName
 })
 
+const doseStep = computed(() => (form.value.medication?.unit === 'ml' ? 5 : 1))
+
+watch(() => form.value.medication?.unit, (newUnit, oldUnit) => {
+  if (newUnit === 'ml' && oldUnit !== 'ml') {
+    form.value.doses.forEach((dose) => {
+      if (dose.quantity === 1) dose.quantity = 5
+    })
+  } else if (newUnit !== 'ml' && oldUnit === 'ml') {
+    form.value.doses.forEach((dose) => {
+      if (dose.quantity === 5) dose.quantity = 1
+    })
+  }
+})
+
 const addDose = () => {
   const lastDose = form.value.doses[form.value.doses.length - 1]!
   const [hours, minutes] = lastDose.time.split(':').map(Number)
   let newHours = hours! + 4
   if (newHours >= 24) newHours = 23
   const newTime = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
-  form.value.doses.push({ time: newTime, quantity: 1 })
+  form.value.doses.push({ time: newTime, quantity: form.value.medication?.unit === 'ml' ? 5 : 1 })
 }
 
 const removeDose = (index: number) => form.value.doses.splice(index, 1)
@@ -444,7 +464,7 @@ const handleSave = async () => {
       scrim: true,
       isPersistent: true,
       title: t('reminderDialog.inventoryWarningTitle'),
-      message: t('reminderDialog.inventoryWarningMessage', {
+      message: t(form.value.medication?.unit === 'ml' ? 'reminderDialog.inventoryWarningMessageMl' : 'reminderDialog.inventoryWarningMessage', {
         needed: totalPillsNeeded.value,
         available: form.value.medication?.quantity || 0
       })
