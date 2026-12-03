@@ -79,7 +79,7 @@
               <div class="d-flex justify-space-between align-center mb-2">
                 <div class="text-subtitle-2 font-weight-bold text-primary d-flex align-center">
                   <v-icon :icon="isPdfMode ? 'mdi-file-pdf-box' : 'mdi-layers-outline'" size="18" class="mr-1"/>
-                  <span>{{ pages.length }} / 3 {{ isPdfMode ? 'PDFs' : t('scanDocumentDialog.pages') }}</span>
+                  <span>{{ pages.length }} / 3 {{ isPdfMode ? t('scanDocumentDialog.pdfs') : t('scanDocumentDialog.pages') }}</span>
                 </div>
                 <v-fade-transition>
                   <span v-if="pages.length >= 3" class="text-caption text-error font-weight-bold">
@@ -222,7 +222,7 @@
               </v-btn>
               <v-btn value="pdf" class="flex-grow-1 text-capitalize font-weight-bold" size="small">
                 <v-icon start icon="mdi-file-pdf-box" size="18"/>
-                PDF
+                {{ t('scanDocumentDialog.modePdf') }}
               </v-btn>
             </v-btn-toggle>
 
@@ -258,7 +258,7 @@
             <div v-if="pages.length > 0">
               <div class="d-flex justify-space-between align-center mb-3">
                 <div class="text-subtitle-2 font-weight-bold text-medium-emphasis">
-                  {{ pages.length }} / 3 {{ isPdfMode ? 'PDFs' : t('scanDocumentDialog.pages') }}
+                  {{ pages.length }} / 3 {{ isPdfMode ? t('scanDocumentDialog.pdfs') : t('scanDocumentDialog.pages') }}
                 </div>
                 <v-btn
                   v-if="pages.length < 3"

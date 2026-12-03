@@ -77,7 +77,7 @@
             </template>
 
             <template #append-inner>
-              <v-tooltip v-if="selectedCountry === 'FR'" location="top" text="Scan Barcode">
+              <v-tooltip v-if="selectedCountry === 'FR'" location="top" :text="t('scanner.title')">
                 <template #activator="{ props }">
                   <v-btn
                     v-bind="props"
@@ -176,7 +176,7 @@
             </v-col>
           </v-row>
           <div class="text-caption text-medium-emphasis text-center">
-            Total: <strong>{{ medication.quantity }}</strong> {{ t('meds.pills') }}
+            {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ t('meds.pills', medication.quantity) }}
           </div>
         </div>
       </v-card-text>
@@ -296,7 +296,7 @@
           </template>
 
           <template #append-inner>
-            <v-tooltip v-if="selectedCountry === 'FR'" location="top" text="Scan Barcode">
+            <v-tooltip v-if="selectedCountry === 'FR'" location="top" :text="t('scanner.title')">
               <template #activator="{ props }">
                 <v-btn
                   v-bind="props"
@@ -365,7 +365,7 @@
           <v-col cols="6">
             <v-text-field
               v-model.number="medication.numberOfBoxes"
-              label="Packages"
+              :label="t('dialogCreate.packages')"
               type="number"
               min="1"
               variant="outlined"
@@ -380,7 +380,7 @@
           <v-col cols="6">
             <v-text-field
               v-model.number="medication.unitsPerBox"
-              label="Pills/Box"
+              :label="t('dialogCreate.pillsPerBox')"
               type="number"
               min="1"
               variant="outlined"
@@ -394,7 +394,7 @@
           </v-col>
         </v-row>
         <div class="text-caption text-medium-emphasis text-center">
-          Total: <strong>{{ medication.quantity }}</strong> {{ t('meds.pills',  medication.quantity) }}
+          {{ t('dialogCreate.total') }} <strong>{{ medication.quantity }}</strong> {{ t('meds.pills', medication.quantity) }}
         </div>
       </div>
 

@@ -8,10 +8,12 @@
   "select": "Sélectionner",
   "save": "Enregistrer",
   "add": "Ajouter",
+  "back": "Retour",
+  "next": "Suivant",
   "medicationName": "Nom du médicament",
   "qty": "Qté",
   "add-pill": "Ajouter un médicament",
-  "success": "Le medicament est ajouté avec succès",
+  "success": "Le médicament est ajouté avec succès",
   "error": "Une erreur est survenue",
   "dialogDelete": {
     "title": "Es-tu sûr de supprimer cet élement ?",
@@ -47,7 +49,9 @@
     "choose-date-title": "Choisir une date",
     "quantity": "Quantité",
     "packages": "Boîtes",
-    "pillsPerBox": "Comprimés par boîte"
+    "pillsPerBox": "Comprimés par boîte",
+    "noResults": "Aucun résultat pour",
+    "total": "Total :"
   },
   "dialogUpdateUnits": {
     "title": "Taille de la boîte",
@@ -89,25 +93,29 @@
     "suspension": "Suspension buvable | Suspensions buvables",
     "unidose": "Unidose | Multidoses",
     "aérosol": "Aérosol | Aérosols",
-    "patch": "Patch | Patches",
-    "ovule": "Ovule | Ovules",
-    "suppositoire": "Suppositoire | Suppositoires",
+    "spray": "Spray | Sprays",
+    "patch": "Patch | Patchs",
     "crème": "Crème | Crèmes",
     "pommade": "Pommade | Pommades",
     "gel": "Gel | Gels",
     "liquide": "Liquide | Liquides",
+    "suppositoire": "Suppositoire | Suppositoires",
+    "ovule": "Ovule | Ovules",
     "gouttes": "Gouttes | Gouttes",
-    "spray": "Spray | Sprays",
     "inhalateur": "Inhalateur | Inhalateurs",
+    "autoinjecteur": "Auto-injecteur | Auto-injecteurs",
+    "seringue": "Seringue | Seringues",
+    "compresse": "Compresse | Compresses",
+    "pansement": "Pansement | Pansements",
+    "bande": "Bande | Bandes",
+    "coton": "Coton | Cotons",
+    "sirop": "Sirop | Sirops",
+    "solution": "Solution | Solutions",
     "collutoire": "Collutoire | Collutoires",
-    "collyre": "Collyre | Collyres",
-    "pill": "Pilule | Pilules",
-    "lozenge": "Lozenge | Lozenges",
-    "capsule": "Capsule | Capsules",
-    "tablet": "Tablet | Tablets"
+    "collyre": "Collyre | Collyres"
   },
   "home": {
-    "title": "Bienvenu à MY PILLS"
+    "title": "Bienvenue à MY PILLS"
   },
   "nav": {
     "main_menu": "Menu Principal",
@@ -120,7 +128,8 @@
     "change-theme": "Changer le thème",
     "change-country": "Changer le pays",
     "change-language": "Changer le langage",
-    "support": "Support"
+    "support": "Support",
+    "guest": "Invité"
   },
   "login": {
     "welcome": "Bienvenue sur MyPills",
@@ -136,10 +145,19 @@
   "landing": {
     "welcome": "MyPills",
     "catchphrase": "Votre Compagnon Médical Intelligent & Sécurisé",
+    "subtitle": "Suivez, organisez et assurez la sécurité de votre pharmacie personnelle en toute simplicité.",
     "features": {
       "track": {
         "title": "Suivez vos Médicaments",
         "desc": "Gérez votre pharmacie personnelle en un seul endroit"
+      },
+      "organize": {
+        "title": "Restez organisé",
+        "desc": "Recherchez, filtrez et triez vos médicaments rapidement"
+      },
+      "bilingual": {
+        "title": "Expérience bilingue",
+        "desc": "Interface fluide en français et en anglais"
       },
       "reminders": {
         "title": "Ne manquez jamais une prise",
@@ -152,6 +170,10 @@
       "prescriptions": {
         "title": "Stocker en Lieu Sûr",
         "desc": "Conservez vos ordonnances dans un endroit sécurisé"
+      },
+      "duplicate": {
+        "title": "Détection des doublons",
+        "desc": "Détecte et fusionne intelligemment les médicaments déjà enregistrés"
       }
     },
     "cta": "Continuer avec Google"
@@ -210,9 +232,7 @@
     "step2Title": "Durée & Mode",
     "step2Subtitle": "Définissez la durée de ce traitement.",
     "step3Title": "Planification",
-    "step3Subtitle": "Réglez vos prises quotidiennes.",
-    "back": "Retour",
-    "next": "Suivant"
+    "step3Subtitle": "Réglez vos prises quotidiennes."
   },
   "reminderDialogValidate": {
     "message": "Es-tu sûr d'avoir pris tous tes médicaments ?"
@@ -229,6 +249,7 @@
       "status": "Statut"
     },
     "medsCount": "{n} médicament | {n} médicaments",
+    "general": "Général",
     "progress": "Progression du traitement",
     "daysLeft": "{count} jour restant | {count} jours restants",
     "dialogDelete": {
@@ -241,7 +262,7 @@
   "status": {
     "pending": "Traitement en cours",
     "done": "Traitement terminé",
-    "failed": "traitement Échoué"
+    "failed": "Traitement échoué"
   },
   "validation": {
     "required": "Ce champ est obligatoire"
@@ -261,6 +282,8 @@
     "prefixLabel": "Préfixe du document",
     "multipleHint": "Plusieurs fichiers détectés. Ils seront nommés Nom_1, Nom_2, etc.",
     "pages": "Pages",
+    "pdfs": "PDFs",
+    "documents": "{n} document | {n} documents",
     "add": "Ajouter",
     "limitReached": "Limite maximale de 3 fichiers atteinte",
     "startScanning": "Commencer le scan",
@@ -275,7 +298,7 @@
     }
   },
   "notification": {
-    "title": "L'heure de prendre vos medicaments !",
+    "title": "L'heure de prendre vos médicaments !",
     "body": "Prenez {quantity}x {medName}",
     "view": "Voir"
   },
@@ -290,7 +313,8 @@
   },
   "prescriptions": {
     "empty": "Vous n'avez pas des ordonnances en ce moment",
-    "subtitle": "Gérer and avoir your vos prescriptions scannées",
+    "noResults": "Aucun document ne correspond à votre recherche",
+    "subtitle": "Gérez et consultez vos ordonnances scannées",
     "search": "Chercher un document"
   },
   "guideDialog": {

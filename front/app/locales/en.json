@@ -8,6 +8,8 @@
   "select": "Select",
   "save": "Save",
   "add": "Add",
+  "back": "Back",
+  "next": "Next",
   "medicationName": "Medication Name",
   "qty": "Qty",
   "add-pill": "Create a medication",
@@ -47,7 +49,9 @@
     "choose-date-title": "Choose a date",
     "quantity": "Quantity",
     "packages": "Packages",
-    "pillsPerBox": "Pills/Box"
+    "pillsPerBox": "Pills/Box",
+    "noResults": "No results for",
+    "total": "Total:"
   },
   "dialogUpdateUnits": {
     "title": "Box Size",
@@ -87,28 +91,28 @@
     "pilule": "Pill | Pills",
     "ampoule": "Ampoule | Ampoules",
     "suspension": "Oral Suspension | Oral Suspensions",
-    "unidose": "Single Dose | multiple Doses",
-    "aerosol": "Aerosol | Aerosols",
-    "patch": "Patch | Patches",
-    "ovule": "Ovule | Ovules",
-    "suppository": "Suppository | Suppositories",
-    "cream": "Cream | Creams",
-    "ointment": "Ointment | Ointments",
-    "gel": "Gel | Gels",
-    "liquid": "Liquid | Liquids",
-    "drops": "Drops | Drops",
+    "unidose": "Single Dose | Multiple Doses",
+    "aérosol": "Aerosol | Aerosols",
     "spray": "Spray | Sprays",
-    "inhaler": "Inhaler | Inhalers",
-    "mouthwash": "Mouthwash | Mouthwashes",
-    "eye_drops": "Eye Drops | Eye Drops",
-    "ear_drops": "Ear Drops | Ear Drops",
-    "nasal_spray": "Nasal Spray | Nasal Sprays",
-    "collutoire": "Collutoire | Collutoires",
-    "collyre": "Collyre | Collyres",
-    "pill": "Pill | Pills",
-    "lozenge": "Lozenge | Lozenges",
-    "capsule": "Capsule | Capsules",
-    "tablet": "Tablet | Tablets"
+    "patch": "Patch | Patches",
+    "crème": "Cream | Creams",
+    "pommade": "Ointment | Ointments",
+    "gel": "Gel | Gels",
+    "liquide": "Liquid | Liquids",
+    "suppositoire": "Suppository | Suppositories",
+    "ovule": "Ovule | Ovules",
+    "gouttes": "Drops | Drops",
+    "inhalateur": "Inhaler | Inhalers",
+    "autoinjecteur": "Auto-injector | Auto-injectors",
+    "seringue": "Syringe | Syringes",
+    "compresse": "Compress | Compresses",
+    "pansement": "Bandage | Bandages",
+    "bande": "Wrap | Wraps",
+    "coton": "Cotton | Cottons",
+    "sirop": "Syrup | Syrups",
+    "solution": "Solution | Solutions",
+    "collutoire": "Throat Spray | Throat Sprays",
+    "collyre": "Eye Drops | Eye Drops"
   },
   "home": {
     "title": "Welcome to MY PILLS"
@@ -124,7 +128,8 @@
     "change-theme": "Change theme",
     "change-country": "Change country",
     "change-language": "Change language",
-    "support": "Support"
+    "support": "Support",
+    "guest": "Guest"
   },
   "login": {
     "welcome": "Welcome to MyPills",
@@ -139,6 +144,7 @@
   },
   "landing": {
     "welcome": "Your Smart Personal Pharmacy Manager",
+    "catchphrase": "Your Smart & Secure Medical Companion",
     "subtitle": "Track, organize, and ensure the safety of your home medication inventory with ease.",
     "features": {
       "track": {
@@ -226,9 +232,7 @@
     "step2Title": "Duration & Mode",
     "step2Subtitle": "Define how long this treatment will last.",
     "step3Title": "Scheduling",
-    "step3Subtitle": "Set your daily dose frequency.",
-    "back": "Back",
-    "next": "Next"
+    "step3Subtitle": "Set your daily dose frequency."
   },
   "reminderDialogValidate": {
     "message": "Are you sure you took all your pills?"
@@ -245,6 +249,7 @@
       "status": "Status"
     },
     "medsCount": "{n} medication | {n} medications",
+    "general": "General",
     "progress": "Treatment Progress",
     "daysLeft": "{count} day left | {count} days left",
     "dialogDelete": {
@@ -277,6 +282,8 @@
     "prefixLabel": "Document Prefix",
     "multipleHint": "Multiple files detected. They will be saved as Name_1, Name_2, etc.",
     "pages": "Pages",
+    "pdfs": "PDFs",
+    "documents": "{n} document | {n} documents",
     "add": "Add",
     "limitReached": "Maximum limit of 3 files reached",
     "startScanning": "Start Scanning",
@@ -306,6 +313,7 @@
   },
   "prescriptions": {
     "empty": "You dont have any prescriptions for the moment",
+    "noResults": "No documents match your search",
     "subtitle": "Manage and view your scanned medical notices and prescriptions.",
     "search": "Search a document"
   },
