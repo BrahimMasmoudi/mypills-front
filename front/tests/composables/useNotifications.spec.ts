@@ -91,6 +91,21 @@ describe('useNotifications', () => {
         actions[0].onClick()
         expect(mockNavigateTo).toHaveBeenCalledWith('/medications')
         expect(mockRemoveToast).toHaveBeenCalledWith(42)
+
+        mockAddToast.mockClear()
+        capturedHandler?.({
+            data: {
+                type: 'low_stock',
+                medName: 'Sirop',
+                quantity: '15',
+                unit: 'ml',
+            },
+        } as MessagePayload)
+        expect(mockAddToast).toHaveBeenCalledWith(
+            'warning',
+            expect.stringContaining('meds.lowStockWarningMl'),
+            expect.any(Array),
+        )
     })
 
     it('shows plain info toast with no actions for standard Firebase Console notification messages', () => {

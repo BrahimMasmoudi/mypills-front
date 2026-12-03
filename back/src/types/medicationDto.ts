@@ -1,3 +1,5 @@
+import { MedicationUnit } from '../domain/entities/medication'
+
 export interface MedicationDetailDto {
     form: string
     administrationRoutes: string[]
@@ -19,4 +21,5 @@ export interface MedicationDetailDto {
         price: number | null
     }[]
     quantity: number
+    unit?: MedicationUnit
 }

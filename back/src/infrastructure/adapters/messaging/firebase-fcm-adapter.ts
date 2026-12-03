@@ -1,5 +1,6 @@
 import { getMessaging } from 'firebase-admin/messaging'
 import { NotificationGateway } from '../../../domain/gateway/scheduler/notification-gateway'
+import { MedicationUnit } from '../../../domain/entities/medication'
 
 export class FirebaseFcmAdapter implements NotificationGateway {
     async sendMedicationReminder(token: string, medName: string, medicationId: string, quantity: string, reminderId: string): Promise<void> {
@@ -29,13 +30,14 @@ export class FirebaseFcmAdapter implements NotificationGateway {
         })
     }
 
-    async sendLowStockNotification(token: string, medName: string, quantity: number): Promise<void> {
+    async sendLowStockNotification(token: string, medName: string, quantity: number, unit: MedicationUnit = 'pills'): Promise<void> {
         await getMessaging().send({
             token,
             data: {
                 type: 'low_stock',
                 medName: medName,
                 quantity: String(quantity),
+                unit,
             },
             android: {
                 priority: 'high',

@@ -101,7 +101,8 @@
                 variant="outlined"
                 rounded="lg"
                 density="comfortable"
-                width="80"
+                :width="med.medication?.unit === 'ml' ? 110 : 80"
+                :suffix="med.medication?.unit === 'ml' ? t('meds.ml') : ''"
                 class="flex-grow-0 flex-shrink-1"
                 hide-details
               />
@@ -281,6 +282,7 @@ const handleSave = async () => {
       medications: form.value.medications.map(med => ({
         name: med.medication.name,
         medicationId: med.medication.medicationId,
+        unit: med.medication.unit ?? 'pills',
         startDate: med.startDate.toLocaleDateString('en-CA'),
         endDate: med.endDate.toLocaleDateString('en-CA'),
         doses: med.doses.map(d => ({ time: d.time, quantity: d.quantity }))

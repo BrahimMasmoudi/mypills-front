@@ -33,6 +33,7 @@ export class UpdateReminder {
                         userId,
                         medName: med.name,
                         medicationId: med.medicationId,
+                        unit: med.unit ?? 'pills',
                         quantity: dose.quantity,
                         scheduledTime,
                         status: 'pending',

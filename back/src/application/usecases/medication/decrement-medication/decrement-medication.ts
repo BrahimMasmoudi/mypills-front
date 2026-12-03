@@ -8,6 +8,6 @@ export class DecrementMedication implements DecrementMedicationUseCase {
     }
 
     async execute(medication: Medication, auth: AuthData, amount?: number): Promise<void> {
-        return await this.medicationRepo.decrement(medication, auth, amount)
+        await this.medicationRepo.decrement(medication, auth, amount)
     }
 }

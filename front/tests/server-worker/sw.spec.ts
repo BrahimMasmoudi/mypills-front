@@ -97,6 +97,17 @@ describe('service worker notification switch', () => {
                 body: 'You only have 2 pills of Doliprane left. Please restock soon!',
             }),
         )
+
+        mockShowNotification.mockClear()
+        await backgroundHandler?.({
+            data: { type: 'low_stock', medName: 'Sirop', quantity: '15', unit: 'ml' },
+        })
+        expect(mockShowNotification).toHaveBeenCalledWith(
+            'Low Stock Warning ⚠️',
+            expect.objectContaining({
+                body: 'You only have 15 ml of Sirop left. Please restock soon!',
+            }),
+        )
     })
 
     it('skips showNotification when standard Firebase Console payload.notification is present', async () => {

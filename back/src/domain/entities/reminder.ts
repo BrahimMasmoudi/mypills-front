@@ -1,3 +1,5 @@
+import { MedicationUnit } from './medication'
+
 export type ReminderStatus = 'pending' | 'done' | 'failed'
 
 export interface Reminder {
@@ -6,6 +8,7 @@ export interface Reminder {
     userId: string
     medName: string
     medicationId: string
+    unit?: MedicationUnit
     quantity: string | number
     scheduledTime: Date
     status: ReminderStatus
@@ -13,7 +16,7 @@ export interface Reminder {
 
 export interface ScheduleRequestDto {
     sicknessName: string
-    medication: { name: string, medicationId: string }
+    medication: { name: string, medicationId: string, unit?: MedicationUnit }
     startDate: string
     endDate: string
     doses: { time: string, quantity: string }[]
@@ -26,6 +29,7 @@ export interface UpdateReminderRequestDto {
     medications: {
         name: string
         medicationId: string
+        unit?: MedicationUnit
         startDate: string
         endDate: string
         doses: { time: string, quantity: string | number }[]

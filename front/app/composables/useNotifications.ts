@@ -64,7 +64,8 @@ export const useNotifications = () => {
         }
 
         if (type === 'low_stock') {
-            const message = $i18n.t('meds.lowStockWarning', {
+            const warningKey = data.unit === 'ml' ? 'meds.lowStockWarningMl' : 'meds.lowStockWarning'
+            const message = $i18n.t(warningKey, {
                 count: data.quantity || '1',
                 name: data.medName || '',
             })

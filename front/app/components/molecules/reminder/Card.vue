@@ -120,7 +120,7 @@
               </span>
               <v-divider vertical class="mx-1 opacity-50" color="white"/>
               <span class="text-caption text-white font-weight-medium" style="font-size: 0.7rem !important;">
-                {{ dose.quantity }}x
+                {{ med.unit === 'ml' || dose.unit === 'ml' ? `${dose.quantity} ${t('meds.ml')}` : `${dose.quantity}x` }}
               </span>
             </v-sheet>
           </div>

@@ -1,4 +1,4 @@
-import { toMedicationDto } from './mapper'
+import { toMedicationDto, parseMedicationPresentation } from './mapper'
 import { MedicamentResponse } from '../types/medicationApi'
 
 describe('Mapper Utils', () => {
@@ -103,6 +103,63 @@ describe('Mapper Utils', () => {
         it('should parse case insensitive "30 CAPSULES"', () => {
             const response = createResponseWithLabel('30 CAPSULES')
             expect(toMedicationDto(response).quantity).toBe(30)
+            expect(toMedicationDto(response).unit).toBe('pills')
+        })
+    })
+
+    describe('parseMedicationPresentation (liquid & ml edge cases)', () => {
+        it('treats "10 ampoules de 10 ml" as discrete pills instead of ml', () => {
+            expect(parseMedicationPresentation('10 ampoules de 10 ml', 'solution buvable')).toEqual({
+                unit: 'pills',
+                quantity: 10,
+            })
+        })
+
+        it('parses "FL/60ML" and bottle labels in ml, cl, l, and multi-bottle packs', () => {
+            expect(parseMedicationPresentation('FL/60ML', 'sirop')).toEqual({ unit: 'ml', quantity: 60 })
+            expect(parseMedicationPresentation('1 flacon de 150 ml', 'sirop')).toEqual({ unit: 'ml', quantity: 150 })
+            expect(parseMedicationPresentation('2 flacons de 100 ml', 'solution buvable')).toEqual({ unit: 'ml', quantity: 200 })
+            expect(parseMedicationPresentation('Flacon de 15 cl', 'sirop')).toEqual({ unit: 'ml', quantity: 150 })
+            expect(parseMedicationPresentation('Flacon de 0,5 l', 'solution')).toEqual({ unit: 'ml', quantity: 500 })
+            expect(parseMedicationPresentation('Flacon de 12,5 ml', 'gouttes buvables')).toEqual({ unit: 'ml', quantity: 13 })
+        })
+
+        it('returns unit "ml" and quantity 1 for bulk liquid form with unparseable volume', () => {
+            expect(parseMedicationPresentation('1 flacon', 'sirop')).toEqual({
+                unit: 'ml',
+                quantity: 1,
+            })
+        })
+
+        it('ignores concentrations like "BALKATRIN 240 MG/5ml" in medication name or dosage', () => {
+            const dto = toMedicationDto({
+                ...baseResponse,
+                elementPharmaceutique: 'BALKATRIN 240 MG/5ml',
+                formePharmaceutique: 'suspension buvable',
+                composition: [{
+                    cis: 1,
+                    elementPharmaceutique: 'BALKATRIN',
+                    codeSubstance: 1,
+                    denominationSubstance: 'X',
+                    dosage: '240 MG/5ml',
+                    referenceDosage: '5 ml',
+                    natureComposant: 'SA',
+                }],
+                presentation: [{
+                    cis: 1,
+                    cip7: 1,
+                    libelle: 'FL/60ML',
+                    statusAdministratif: '',
+                    etatComercialisation: '',
+                    dateDeclaration: '',
+                    cip13: 1,
+                    agreement: '',
+                    tauxRemboursement: '',
+                    prix: null,
+                }],
+            })
+            expect(dto.unit).toBe('ml')
+            expect(dto.quantity).toBe(60)
         })
     })
 })

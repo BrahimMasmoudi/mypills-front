@@ -1,5 +1,7 @@
 import type { MedicationDetails } from '~/types/api'
 
+export type MedicationUnit = 'pills' | 'ml'
+
 export type MedicationForm = 
   | 'comprimé' 
   | 'gélule' 
@@ -76,6 +78,7 @@ export type Medication = {
     quantity: number
     unitsPerBox: number
     numberOfBoxes: number
+    unit?: MedicationUnit
     image: string
     email: string
     details?: MedicationDetails

@@ -25,7 +25,9 @@
             <v-icon icon="mdi-plus-box-outline" color="primary" size="small"/>
           </template>
           <v-list-item-title class="text-body-2">
-            {{ t('meds.addBox', { count: medication.unitsPerBox }) }}
+            {{ medication.unit === 'ml'
+              ? t('meds.addBottle', { count: medication.unitsPerBox })
+              : t('meds.addBox', { count: medication.unitsPerBox }) }}
           </v-list-item-title>
         </v-list-item>
 
@@ -40,7 +42,9 @@
             <v-icon icon="mdi-minus-box-outline" color="warning" size="small"/>
           </template>
           <v-list-item-title class="text-body-2">
-            {{ t('meds.removeBox', { count: medication.unitsPerBox }) }}
+            {{ medication.unit === 'ml'
+              ? t('meds.removeBottle', { count: medication.unitsPerBox })
+              : t('meds.removeBox', { count: medication.unitsPerBox }) }}
           </v-list-item-title>
         </v-list-item>
 
@@ -52,10 +56,10 @@
           @click="openUpdateUnitsDialog"
         >
           <template #prepend>
-            <v-icon icon="mdi-package-variant-closed" color="primary" size="small"/>
+            <v-icon :icon="medication.unit === 'ml' ? 'mdi-flask-outline' : 'mdi-package-variant-closed'" color="primary" size="small"/>
           </template>
           <v-list-item-title class="text-body-2">
-            {{ t('meds.updateBox') || 'Edit Box Size' }}
+            {{ medication.unit === 'ml' ? t('meds.updateBottle') : t('meds.updateBox') }}
           </v-list-item-title>
         </v-list-item>
 

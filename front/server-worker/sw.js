@@ -26,7 +26,9 @@ const dictionary = {
         title: 'Medication Time 💊',
         body: (q, name) => `Take ${q}x ${name}`,
         lowStockTitle: 'Low Stock Warning ⚠️',
-        lowStockBody: (q, name) => `You only have ${q} pills of ${name} left. Please restock soon!`,
+        lowStockBody: (q, name, unit) => unit === 'ml'
+            ? `You only have ${q} ml of ${name} left. Please restock soon!`
+            : `You only have ${q} pills of ${name} left. Please restock soon!`,
         postpone1h: 'Postpone 1h ⏳',
         postponeLater: 'Postpone later 📅'
     },
@@ -34,7 +36,9 @@ const dictionary = {
         title: 'L\'heure de prendre vos médicaments 💊',
         body: (q, name) => `Prenez ${q}x ${name}`,
         lowStockTitle: 'Alerte Stock Bas ⚠️',
-        lowStockBody: (q, name) => `Il ne vous reste que ${q} comprimés de ${name}. Pensez à vous réapprovisionner !`,
+        lowStockBody: (q, name, unit) => unit === 'ml'
+            ? `Il ne vous reste que ${q} ml de ${name}. Pensez à vous réapprovisionner !`
+            : `Il ne vous reste que ${q} comprimés de ${name}. Pensez à vous réapprovisionner !`,
         postpone1h: 'Repousser d\'1h ⏳',
         postponeLater: 'Repousser plus tard 📅'
     }
@@ -77,9 +81,10 @@ onBackgroundMessage(messaging, (payload) => {
     if (type === 'low_stock') {
         const medName = payload.data?.medName || 'Medication';
         const quantity = payload.data?.quantity || '1';
+        const unit = payload.data?.unit || 'pills';
 
         return self.registration.showNotification(dictionary[lang].lowStockTitle, {
-            body: dictionary[lang].lowStockBody(quantity, medName),
+            body: dictionary[lang].lowStockBody(quantity, medName, unit),
             icon: '/icon_x192.png',
             data: payload.data,
             vibrate: [200, 100, 200],

@@ -34,7 +34,7 @@ describe('FirebaseFcmAdapter', () => {
     })
 
     it('sends low stock notification with explicit type "low_stock"', async () => {
-        await adapter.sendLowStockNotification('fcm-token-2', 'Doliprane', 3)
+        await adapter.sendLowStockNotification('fcm-token-2', 'Doliprane', 3, 'ml')
 
         expect(mockSend).toHaveBeenCalledTimes(1)
         expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({
@@ -43,6 +43,7 @@ describe('FirebaseFcmAdapter', () => {
                 type: 'low_stock',
                 medName: 'Doliprane',
                 quantity: '3',
+                unit: 'ml',
             },
         }))
     })

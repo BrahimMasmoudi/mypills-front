@@ -1,3 +1,5 @@
+import type { MedicationUnit } from '~/types/medication'
+
 export interface MedicationDetails {
     form: string
     administrationRoutes: string[]
@@ -19,6 +21,7 @@ export interface MedicationDetails {
         price: number | null
     }[]
     quantity: number
+    unit?: MedicationUnit
 }
 
 export interface GetMedicationDetailsResponse {

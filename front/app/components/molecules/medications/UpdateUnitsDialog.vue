@@ -19,13 +19,13 @@
 
         <div class="d-flex flex-column align-center text-center mb-4">
           <v-avatar color="primary-lighten-5" size="64" class="mb-4">
-            <v-icon icon="mdi-package-variant-closed" color="primary" size="32"/>
+            <v-icon :icon="medication.unit === 'ml' ? 'mdi-flask-outline' : 'mdi-package-variant-closed'" color="primary" size="32"/>
           </v-avatar>
           <v-card-title class="text-h5 font-weight-bold pt-0">
-            {{ t('dialogUpdateUnits.title') || 'Box Size' }}
+            {{ medication.unit === 'ml' ? t('dialogUpdateUnits.titleMl') : t('dialogUpdateUnits.title') }}
           </v-card-title>
           <div class="text-body-2 text-medium-emphasis">
-            {{ t('dialogUpdateUnits.subtitle') || 'Update the number of pills per box' }}
+            {{ medication.unit === 'ml' ? t('dialogUpdateUnits.subtitleMl') : t('dialogUpdateUnits.subtitle') }}
           </div>
         </div>
       </div>
@@ -34,11 +34,11 @@
         <v-text-field
           v-model.number="units"
           type="number"
-          :label="t('dialogUpdateUnits.label') || 'Pills per box'"
+          :label="medication.unit === 'ml' ? t('dialogUpdateUnits.labelMl') : t('dialogUpdateUnits.label')"
           variant="outlined"
           rounded="lg"
           class="font-weight-bold text-h6"
-          prepend-inner-icon="mdi-pill"
+          :prepend-inner-icon="medication.unit === 'ml' ? 'mdi-flask-outline' : 'mdi-pill'"
           :rules="[v => v > 0 || 'Must be greater than 0']"
           autofocus
         />

@@ -142,7 +142,8 @@ const handlePostponeActions = async (action: 'confirm' | 'taken' | 'postpone-1h'
 
     if (result?.lowStockItems && result.lowStockItems.length > 0) {
       result.lowStockItems.forEach(item => {
-        openToast('warning', t('meds.lowStockWarning', {
+        const warningKey = item.unit === 'ml' ? 'meds.lowStockWarningMl' : 'meds.lowStockWarning'
+        openToast('warning', t(warningKey, {
           name: item.medicationName,
           count: item.remainingQuantity
         }))
@@ -197,7 +198,7 @@ const groupedReminders = computed((): ReminderGroup[] => {
         sicknessName: key,
         startDate: new Date(r.scheduledTime),
         endDate: new Date(r.scheduledTime),
-        medsMap: new Map<string, Map<string, string | number>>(),
+        medsMap: new Map<string, { unit: 'pills' | 'ml', doses: Map<string, string | number> }>(),
         ids: [],
         status: r.status,
         fullObject: r
@@ -211,11 +212,17 @@ const groupedReminders = computed((): ReminderGroup[] => {
     if (rDate > group.endDate) group.endDate = rDate
 
     if (!group.medsMap.has(r.medName)) {
-      group.medsMap.set(r.medName, new Map<string, string | number>())
+      group.medsMap.set(r.medName, {
+        unit: r.unit ?? 'pills',
+        doses: new Map<string, string | number>(),
+      })
     }
 
+    const medEntry = group.medsMap.get(r.medName)!
+    if (r.unit === 'ml') medEntry.unit = 'ml'
+
     const timeStr = format(rDate, 'HH:mm')
-    group.medsMap.get(r.medName).set(timeStr, r.quantity)
+    medEntry.doses.set(timeStr, r.quantity)
     group.ids.push(r.reminderId)
 
     if (r.status === 'failed') group.status = 'failed'
@@ -224,12 +231,13 @@ const groupedReminders = computed((): ReminderGroup[] => {
   })
 
   return Array.from(groups.values()).map((g) => {
-    const medsEntries = Array.from(g.medsMap.entries()) as [string, Map<string, string | number>][]
+    const medsEntries = Array.from(g.medsMap.entries()) as [string, { unit: 'pills' | 'ml', doses: Map<string, string | number> }][]
 
-    const medications = medsEntries.map(([name, dosesMap]) => ({
+    const medications = medsEntries.map(([name, medEntry]) => ({
       name,
-      doses: Array.from(dosesMap.entries())
-          .map(([time, quantity]) => ({ time, quantity }))
+      unit: medEntry.unit,
+      doses: Array.from(medEntry.doses.entries())
+          .map(([time, quantity]) => ({ time, quantity, unit: medEntry.unit }))
           .sort((a, b) => a.time.localeCompare(b.time))
     }))
 
@@ -282,7 +290,8 @@ const finishTreatment = async (ids: string[], status: ReminderStatus, done: () =
       openToast('success', t('reminderDialog.toast.successUpdate'))
       if (result?.lowStockItems && result.lowStockItems.length > 0) {
         result.lowStockItems.forEach(item => {
-          openToast('warning', t('meds.lowStockWarning', {
+          const warningKey = item.unit === 'ml' ? 'meds.lowStockWarningMl' : 'meds.lowStockWarning'
+          openToast('warning', t(warningKey, {
             name: item.medicationName,
             count: item.remainingQuantity
           }))

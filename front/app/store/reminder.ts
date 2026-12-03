@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import type { MedicationUnit } from '~/types/medication'
 import { computed } from 'vue'
 import { httpsCallable } from 'firebase/functions'
 import { collection, query, where, orderBy } from 'firebase/firestore'
@@ -85,7 +86,7 @@ export const useReminderStore = defineStore('reminder', () => {
     const updateRemindersStatus = async (ids: string[], status: ReminderStatus) => {
         const callUpdate = httpsCallable<any, {
             success: boolean,
-            lowStockItems?: { medicationName: string, remainingQuantity: number }[]
+            lowStockItems?: { medicationName: string, remainingQuantity: number, unit?: MedicationUnit }[]
         }>($functions, 'updateRemindersStatus')
         const result = await callUpdate({ ids, status, isAppActive: true })
 
