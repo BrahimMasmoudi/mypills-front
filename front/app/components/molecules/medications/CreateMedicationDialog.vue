@@ -68,12 +68,12 @@
                 @click:close="medication.name = null"
               >
                 <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-                {{ typeof item.raw === 'object' ? item.raw.name : item.raw }}
+                {{ typeof item === 'object' ? item.name : item }}
               </v-chip>
             </template>
 
             <template #item="{ props, item }">
-              <v-list-item v-bind="props" :subtitle="item.raw.details?.form"/>
+              <v-list-item v-bind="props" :subtitle="item.details?.form"/>
             </template>
 
             <template #append-inner>
@@ -307,12 +307,12 @@
               @click:close="medication.name = null"
             >
               <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-              {{ typeof item.raw === 'object' ? item.raw.name : item.raw }}
+              {{ typeof item === 'object' ? item.name : item }}
             </v-chip>
           </template>
 
           <template #item="{ props, item }">
-            <v-list-item v-bind="props" :subtitle="item.raw.details?.form"/>
+            <v-list-item v-bind="props" :subtitle="item.details?.form"/>
           </template>
 
           <template #append-inner>
