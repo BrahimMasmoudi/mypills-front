@@ -23,7 +23,7 @@ describe('Medication Barcode Lookup Fallback', () => {
         cy.wait('@getMedicationDetails', { timeout: 10000 })
         cy.get('[data-cy="queue-toast-error"]', { timeout: 10000 }).should('be.visible')
 
-        cy.get('[data-cy="medication-name-input"] input').type('Custom Fallback Med')
+        cy.get('[data-cy="medication-name-input"] input:not([type="hidden"])').type('Custom Fallback Med')
         cy.get('[data-cy="custom-medication-option"]').should('be.visible').click()
         cy.get('[data-cy="confirm-create-button"]').click()
 
