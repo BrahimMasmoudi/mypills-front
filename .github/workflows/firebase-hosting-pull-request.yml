@@ -200,7 +200,7 @@ jobs:
         run: printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > back/.env
 
       - name: '🚀 Deploy to Firebase Staging'
-        uses: w9jds/firebase-action@v15.37.0
+        uses: w9jds/firebase-action@v15.38.1
         with:
           args: deploy --only functions,hosting,firestore,storage --project my-pills-staging-460b5 --force
         env:
