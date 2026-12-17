@@ -24,7 +24,7 @@ describe('Prescription Upload', () => {
 
         cy.get('[data-cy="mode-pdf-btn"]').click()
 
-        cy.get('[data-cy="folder-input"] input').type('Test Folder')
+        cy.get('[data-cy="folder-input"] input:not([type="hidden"])').type('Test Folder')
 
         cy.get('[data-cy="document-name-input"] input').type('Test Prescription')
 

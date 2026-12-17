@@ -13,7 +13,7 @@ jobs:
     environment: production
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -86,7 +86,7 @@ jobs:
         run: rm -f $HOME/gcloud.json
 
       - name: '🚀 Deploy to Firebase'
-        uses: w9jds/firebase-action@v15.10.1
+        uses: w9jds/firebase-action@v15.37.0
         with:
           args: deploy --only functions,hosting,firestore,storage --project mypills-prod --force
         env:

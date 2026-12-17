@@ -78,9 +78,9 @@
                 <template #item="{ props, item }">
                   <v-list-item
                     v-bind="props"
-                    :subtitle="item.raw.unit === 'ml'
-                      ? `${item.raw.quantity} ${t('meds.ml')} ${t('reminderDialog.available')}`
-                      : `${item.raw.quantity} ${t('meds.pills', item.raw.quantity)} ${t('reminderDialog.available')}`"
+                    :subtitle="item.unit === 'ml'
+                      ? `${item.quantity} ${t('meds.ml')} ${t('reminderDialog.available')}`
+                      : `${item.quantity} ${t('meds.pills', item.quantity)} ${t('reminderDialog.available')}`"
                   />
                 </template>
               </v-select>
