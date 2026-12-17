@@ -106,7 +106,49 @@
             class="pa-3 message-bubble"
             :class="msg.role === 'user' ? 'bubble-user' : 'bubble-assistant'"
           >
-            <div class="text-body-2 white-space-pre-wrap">{{ msg.text }}</div>
+            <div class="text-body-2 white-space-pre-wrap" :class="{ 'font-weight-medium': Boolean(msg.reminders?.length) }">{{ msg.text }}</div>
+            <div
+              v-if="msg.reminders && msg.reminders.length > 0"
+              class="reminder-schedule-list mt-2"
+            >
+              <div
+                v-for="rem in msg.reminders"
+                :key="rem.reminderId"
+                class="reminder-schedule-row py-2"
+              >
+                <div class="d-flex align-center justify-space-between ga-2">
+                  <div class="d-flex align-center flex-wrap ga-1 min-w-0">
+                    <span class="text-body-2 font-weight-medium text-truncate">
+                      {{ rem.medName }}
+                    </span>
+                    <v-chip
+                      size="x-small"
+                      variant="tonal"
+                      color="primary"
+                      class="reminder-dose-chip"
+                    >
+                      {{ rem.quantity }} {{ rem.unit || 'pills' }}
+                    </v-chip>
+                  </div>
+                  <v-chip
+                    size="x-small"
+                    variant="tonal"
+                    :color="reminderStatusColor(rem.status)"
+                    :prepend-icon="reminderStatusIcon(rem.status)"
+                    class="flex-shrink-0"
+                  >
+                    {{ t(`assistant.reminders.statuses.${rem.status}`) }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="rem.scheduledTime"
+                  class="d-flex align-center ga-1 mt-1 text-caption reminder-time-row"
+                >
+                  <v-icon icon="mdi-calendar-clock" size="13" />
+                  <span>{{ rem.scheduledTime }}</span>
+                </div>
+              </div>
+            </div>
             <div
               v-if="msg.choices && msg.choices.length > 0 && msg.id === latestAssistantMessageId"
               class="d-flex flex-wrap ga-2 mt-3"
@@ -257,6 +299,18 @@ async function selectChoice(value: string) {
     await assistantStore.sendMessage(value, currentLocale.value)
 }
 
+function reminderStatusColor(status: 'pending' | 'done' | 'failed'): string {
+    if (status === 'done') return 'success'
+    if (status === 'failed') return 'error'
+    return 'warning'
+}
+
+function reminderStatusIcon(status: 'pending' | 'done' | 'failed'): string {
+    if (status === 'done') return 'mdi-check-circle-outline'
+    if (status === 'failed') return 'mdi-alert-circle-outline'
+    return 'mdi-clock-outline'
+}
+
 watch(
     () => assistantStore.allMessages.length,
     async () => {
@@ -398,5 +452,25 @@ watch(
 
 .white-space-pre-wrap {
   white-space: pre-wrap;
+}
+
+.reminder-schedule-list {
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+}
+
+.reminder-schedule-row + .reminder-schedule-row {
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.reminder-dose-chip {
+  font-weight: 500;
+}
+
+.reminder-time-row {
+  color: rgba(var(--v-theme-on-surface), 0.68);
+}
+
+.min-w-0 {
+  min-width: 0;
 }
 </style>

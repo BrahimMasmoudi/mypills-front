@@ -47,6 +47,15 @@ export interface AssistantChoice {
     value: string
 }
 
+export interface AssistantReminderItem {
+    reminderId: string
+    medName: string
+    quantity: string | number
+    unit?: string
+    scheduledTime: string
+    status: 'pending' | 'done' | 'failed'
+}
+
 export interface AssistantMessage {
     id: string
     role: 'user' | 'assistant'
@@ -57,6 +66,7 @@ export interface AssistantMessage {
     source?: AssistantMessageSource
     actionPreview?: AssistantActionPreview
     choices?: AssistantChoice[]
+    reminders?: AssistantReminderItem[]
     errorCode?: AssistantErrorCode
 }
 

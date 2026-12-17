@@ -109,8 +109,8 @@ export const useAssistantStore = defineStore('assistantStore', () => {
     )
 
     const allMessages = computed<AssistantMessage[]>(() => {
-        const cloud = (messages.value ?? []).map((m) => ({ ...m, source: 'cloud' as const }))
-        const local = localMessages.value.map((m) => ({ ...m, source: 'local' as const }))
+        const cloud = (messages.value ?? []).map((m) => ({ ...m, id: m.id, source: 'cloud' as const }))
+        const local = localMessages.value.map((m) => ({ ...m, id: m.id, source: 'local' as const }))
         return [...cloud, ...local].sort((a, b) => toMillis(a.createdAt) - toMillis(b.createdAt))
     })
 
@@ -186,23 +186,39 @@ export const useAssistantStore = defineStore('assistantStore', () => {
             ? `Afficher les rappels (${params.status})`
             : `Show ${params.status} reminders`
 
-        const assistantText = filtered.length === 0
-            ? (locale === 'fr'
+        if (filtered.length === 0) {
+            const emptyText = locale === 'fr'
                 ? 'Aucun rappel trouvé pour ce filtre.'
-                : 'No reminders found for this filter.')
-            : filtered.slice(0, 15).map((r) => {
-                const timeStr = r.scheduledTime instanceof Date
-                    ? r.scheduledTime.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    })
-                    : ''
-                return `• ${r.medName} (${r.quantity} ${r.unit ?? 'pills'}) — ${timeStr} [${r.status}]`
-            }).join('\n')
+                : 'No reminders found for this filter.'
+            pushLocalPair(userText, { text: emptyText, locale })
+            return
+        }
 
-        pushLocalPair(userText, { text: assistantText, locale })
+        const items = filtered.slice(0, 15).map((r) => {
+            const ms = toMillis(r.scheduledTime)
+            const timeStr = ms
+                ? new Date(ms).toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                })
+                : ''
+            return {
+                reminderId: r.reminderId,
+                medName: r.medName,
+                quantity: r.quantity,
+                unit: r.unit ?? 'pills',
+                scheduledTime: timeStr,
+                status: r.status,
+            }
+        })
+
+        const summaryText = locale === 'fr'
+            ? `${filtered.length} rappel${filtered.length > 1 ? 's' : ''} trouvé${filtered.length > 1 ? 's' : ''}`
+            : `${filtered.length} reminder${filtered.length > 1 ? 's' : ''} found`
+
+        pushLocalPair(userText, { text: summaryText, locale, reminders: items })
     }
 
     async function executeWriteTemplate(

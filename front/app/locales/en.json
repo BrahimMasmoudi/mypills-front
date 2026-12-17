@@ -396,17 +396,17 @@
       "Remind me to take Doliprane tomorrow at 9 AM"
     ],
     "actions": {
-      "addMedication": "Add Medication",
-      "updateMedication": "Update Medication",
-      "deleteMedication": "Delete Medication",
-      "updateMedicationQuantity": "Update Stock",
-      "createReminder": "Create Reminder",
-      "updateReminder": "Update Reminder",
-      "deleteReminder": "Delete Reminder"
+      "addMedication": "Add",
+      "updateMedication": "Update",
+      "deleteMedication": "Delete",
+      "updateMedicationQuantity": "Stock",
+      "createReminder": "Reminder",
+      "updateReminder": "Update reminder",
+      "deleteReminder": "Delete reminder"
     },
     "status": {
-      "pending": "Pending confirmation",
-      "executing": "Executing...",
+      "pending": "Pending",
+      "executing": "Running...",
       "consumed": "Confirmed",
       "cancelled": "Cancelled",
       "expired": "Expired",
@@ -454,6 +454,13 @@
       "selectMedication": "Select medication",
       "noMedications": "No medications found",
       "run": "Run"
+    },
+    "reminders": {
+      "statuses": {
+        "pending": "Pending",
+        "done": "Taken",
+        "failed": "Missed"
+      }
     }
   }
 }

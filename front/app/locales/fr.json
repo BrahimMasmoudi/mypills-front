@@ -396,17 +396,17 @@
       "Rappelle-moi de prendre Doliprane demain à 9h"
     ],
     "actions": {
-      "addMedication": "Ajouter un médicament",
-      "updateMedication": "Modifier un médicament",
-      "deleteMedication": "Supprimer un médicament",
-      "updateMedicationQuantity": "Ajuster le stock",
-      "createReminder": "Créer un rappel",
-      "updateReminder": "Modifier un rappel",
-      "deleteReminder": "Supprimer un rappel"
+      "addMedication": "Ajout",
+      "updateMedication": "Mise à jour",
+      "deleteMedication": "Suppression",
+      "updateMedicationQuantity": "Stock",
+      "createReminder": "Nouveau rappel",
+      "updateReminder": "Rappel",
+      "deleteReminder": "Suppr. rappel"
     },
     "status": {
-      "pending": "En attente de confirmation",
-      "executing": "Exécution...",
+      "pending": "En attente",
+      "executing": "En cours...",
       "consumed": "Confirmé",
       "cancelled": "Annulé",
       "expired": "Expiré",
@@ -454,6 +454,13 @@
       "selectMedication": "Choisir un médicament",
       "noMedications": "Aucun médicament trouvé",
       "run": "Exécuter"
+    },
+    "reminders": {
+      "statuses": {
+        "pending": "À prendre",
+        "done": "Pris",
+        "failed": "Manqué"
+      }
     }
   }
 }

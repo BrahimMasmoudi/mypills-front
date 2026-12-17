@@ -5,16 +5,21 @@
     :class="`action-status-${effectiveStatus}`"
     rounded="lg"
   >
-    <div class="d-flex align-center justify-space-between ga-2 mb-2">
+    <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
       <v-chip
         size="small"
         :color="cardColor"
         variant="tonal"
-        class="font-weight-bold"
+        class="font-weight-bold action-chip"
       >
         {{ t(`assistant.actions.${preview.actionType}`, preview.actionType) }}
       </v-chip>
-      <v-chip size="x-small" :color="cardColor" variant="outlined">
+      <v-chip
+        size="x-small"
+        :color="cardColor"
+        variant="outlined"
+        class="action-chip"
+      >
         {{ t(`assistant.status.${effectiveStatus}`) }}
       </v-chip>
     </div>
@@ -119,5 +124,9 @@ const cardColor = computed(() => {
 .action-summary {
   color: rgb(var(--v-theme-on-surface));
   line-height: 1.45;
+}
+
+.action-chip {
+  max-width: 100%;
 }
 </style>

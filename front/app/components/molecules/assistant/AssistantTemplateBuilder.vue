@@ -4,7 +4,7 @@
       <v-chip
         v-for="starter in starters"
         :key="starter.id"
-        :color="activeTemplate === starter.id ? 'primary' : 'default'"
+        :color="starter.color"
         :variant="activeTemplate === starter.id ? 'flat' : 'tonal'"
         size="small"
         clickable
@@ -350,10 +350,10 @@ const menus = reactive({
 })
 
 const starters = computed(() => [
-    { id: 'expiring' as const, icon: 'mdi-calendar-alert', label: t('assistant.templates.starters.expiring') },
-    { id: 'reminders' as const, icon: 'mdi-bell-outline', label: t('assistant.templates.starters.reminders') },
-    { id: 'updateStock' as const, icon: 'mdi-pill', label: t('assistant.templates.starters.updateStock') },
-    { id: 'deleteMedication' as const, icon: 'mdi-delete-outline', label: t('assistant.templates.starters.deleteMedication') },
+    { id: 'expiring' as const, color: 'warning', icon: 'mdi-calendar-alert', label: t('assistant.templates.starters.expiring') },
+    { id: 'reminders' as const, color: 'primary', icon: 'mdi-bell-outline', label: t('assistant.templates.starters.reminders') },
+    { id: 'updateStock' as const, color: 'success', icon: 'mdi-pill', label: t('assistant.templates.starters.updateStock') },
+    { id: 'deleteMedication' as const, color: 'error', icon: 'mdi-delete-outline', label: t('assistant.templates.starters.deleteMedication') },
 ])
 
 const medications = computed<Medication[]>(() => (medicationsStore.medications ?? []) as Medication[])

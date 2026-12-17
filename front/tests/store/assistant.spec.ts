@@ -125,7 +125,9 @@ describe('useAssistantStore', () => {
         expect(mockCallable).not.toHaveBeenCalled()
         expect(store.allMessages).toHaveLength(4)
         expect(store.allMessages[1]?.text).toContain('Doliprane')
-        expect(store.allMessages[3]?.text).toContain('Doliprane')
+        expect(store.allMessages[3]?.text).toContain('1 reminder found')
+        expect(store.allMessages[3]?.reminders?.[0]?.medName).toBe('Doliprane')
+        expect(store.allMessages[3]?.reminders?.[0]?.status).toBe('pending')
     })
 
     it('executes $0 stock update template directly via medicationsStore', async () => {
