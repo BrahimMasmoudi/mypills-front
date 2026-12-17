@@ -27,7 +27,7 @@ export default defineNuxtConfig({
     },
     typescript: { strict: true },
     ssr: false,
-    spaLoadingTemplate: fileURLToPath(new URL('./spa-loading-template.html', import.meta.url)),
+    spaLoadingTemplate: true,
     modules: [
         'vuetify-nuxt-module',
         'nuxt-icons',
