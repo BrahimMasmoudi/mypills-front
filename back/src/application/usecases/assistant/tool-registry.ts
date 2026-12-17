@@ -254,7 +254,7 @@ export class AssistantToolRegistry {
                     unitsPerBox: med.unitsPerBox ?? null,
                     unit: med.unit ?? 'pills',
                     expiryDate: med.expiryDate instanceof Date ? med.expiryDate.toISOString().split('T')[0] : med.expiryDate,
-                    expired: med.expired,
+                    status: med.status,
                     bareCode: med.bareCode,
                 },
             }
@@ -263,7 +263,7 @@ export class AssistantToolRegistry {
         if (name === 'getInventory') {
             const parsed = this.parseArgs(getInventorySchema, rawArgs)
             const meds = await this.medicationRepo.list(auth)
-            const filtered = parsed.includeExpired ? meds : meds.filter((m) => !m.expired)
+            const filtered = parsed.includeExpired ? meds : meds.filter((m) => m.status !== 'expired' && m.status !== 'disabled')
             return this.projectMedications(filtered)
         }
 
@@ -443,7 +443,7 @@ export class AssistantToolRegistry {
                 bareCode: '',
                 name: parsed.name,
                 expiryDate,
-                expired: expiryDate.getTime() < Date.now(),
+                status: expiryDate.getTime() < Date.now() ? 'expired' : 'valid',
                 quantity: parsed.numberOfBoxes * parsed.unitsPerBox,
                 unitsPerBox: parsed.unitsPerBox,
                 numberOfBoxes: parsed.numberOfBoxes,
@@ -554,7 +554,7 @@ export class AssistantToolRegistry {
                 numberOfBoxes: m.numberOfBoxes,
                 unit: m.unit ?? 'pills',
                 expiryDate: m.expiryDate instanceof Date ? m.expiryDate.toISOString().split('T')[0] : m.expiryDate,
-                expired: m.expired,
+                status: m.status,
             })),
             totalCount: meds.length,
             truncated: meds.length > MAX_READ_ITEMS,

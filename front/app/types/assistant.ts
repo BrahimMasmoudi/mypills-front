@@ -1,5 +1,13 @@
 export type AssistantLocale = 'en' | 'fr'
 
+export type AssistantTemplateId =
+    | 'expiring'
+    | 'reminders'
+    | 'updateStock'
+    | 'deleteMedication'
+
+export type AssistantMessageSource = 'local' | 'cloud'
+
 export type AssistantErrorCode =
     | 'PERMISSION_DENIED'
     | 'QUOTA_EXCEEDED'
@@ -18,6 +26,11 @@ export type ActionPreviewStatus =
     | 'expired'
     | 'failed'
 
+export interface LocalAssistantAction {
+    storeAction: 'deletePills'
+    medicationId: string
+}
+
 export interface AssistantActionPreview {
     actionType: string
     summary: string
@@ -26,6 +39,7 @@ export interface AssistantActionPreview {
     status: ActionPreviewStatus
     expiresAt: number
     result?: Record<string, unknown>
+    localAction?: LocalAssistantAction
 }
 
 export interface AssistantChoice {
@@ -40,7 +54,20 @@ export interface AssistantMessage {
     locale: AssistantLocale
     schemaVersion: 1
     createdAt: Date | { toDate: () => Date }
+    source?: AssistantMessageSource
     actionPreview?: AssistantActionPreview
     choices?: AssistantChoice[]
     errorCode?: AssistantErrorCode
 }
+
+export type TemplateExecutionParams =
+    | { templateId: 'expiring'; withinDays: number }
+    | { templateId: 'reminders'; status: 'pending' | 'done' | 'all' }
+    | {
+        templateId: 'updateStock'
+        direction: 'used' | 'added'
+        amount: number
+        unitType: 'pills' | 'boxes'
+        medicationId: string
+    }
+    | { templateId: 'deleteMedication'; medicationId: string }

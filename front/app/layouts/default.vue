@@ -93,30 +93,22 @@
       </v-container>
     </v-main>
 
-    <template v-if="userStore.isSuperUser">
-      <v-menu
-        v-if="!$device.isMobile"
-        v-model="isAssistantOpen"
-        :close-on-content-click="false"
-        location="start bottom"
-        :offset="12"
-      >
-        <template #activator="{ props: menuProps }">
-          <v-fab
-            v-bind="menuProps"
-            color="secondary"
-            icon="mdi-chat-processing-outline"
-            size="x-large"
-            elevation="4"
-            class="assistant-fab assistant-fab-desktop"
-            :aria-label="t('assistant.title')"
-          />
-        </template>
+    <template v-if="userStore.user">
+      <template v-if="!$device.isMobile">
+        <v-fab
+          color="secondary"
+          :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
+          size="x-large"
+          elevation="4"
+          class="assistant-fab assistant-fab-desktop"
+          :aria-label="t('assistant.title')"
+          @click="isAssistantOpen = !isAssistantOpen"
+        />
 
-        <div class="assistant-popover">
+        <div v-if="isAssistantOpen" class="assistant-popover">
           <AssistantChat @close="isAssistantOpen = false" />
         </div>
-      </v-menu>
+      </template>
 
       <template v-else>
         <v-fab
@@ -317,7 +309,11 @@ const openScanDocumentDialog = async () => {
 }
 
 .assistant-popover {
+  position: fixed;
+  bottom: 104px;
+  right: 92px;
+  z-index: 1006;
   width: 420px;
-  max-width: calc(100vw - 104px);
+  max-width: calc(100vw - 112px);
 }
 </style>

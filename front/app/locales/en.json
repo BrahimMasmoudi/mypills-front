@@ -421,6 +421,39 @@
       "AI_PROVIDER_ERROR": "The AI service is temporarily unavailable. Please retry.",
       "BACKEND_ERROR": "An unexpected error occurred while processing your request.",
       "FEATURE_DISABLED": "The assistant is currently disabled."
+    },
+    "templates": {
+      "starters": {
+        "expiring": "Check expiring",
+        "reminders": "Check reminders",
+        "updateStock": "Update stock",
+        "deleteMedication": "Delete medication"
+      },
+      "expiringPrefix": "Show medications expiring within",
+      "daysValue": "{count} days",
+      "customDays": "Days",
+      "remindersPrefix": "Show",
+      "remindersSuffix": "reminders",
+      "reminderStatuses": {
+        "pending": "pending",
+        "done": "done",
+        "all": "all"
+      },
+      "stockPrefix": "I",
+      "directions": {
+        "used": "used",
+        "added": "added"
+      },
+      "customAmount": "Quantity",
+      "unitTypes": {
+        "pills": "pills",
+        "boxes": "boxes"
+      },
+      "stockOf": "of",
+      "deletePrefix": "Delete",
+      "selectMedication": "Select medication",
+      "noMedications": "No medications found",
+      "run": "Run"
     }
   }
 }

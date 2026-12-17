@@ -421,6 +421,39 @@
       "AI_PROVIDER_ERROR": "Le service IA est temporairement indisponible. Veuillez réessayer.",
       "BACKEND_ERROR": "Une erreur est survenue lors du traitement de votre demande.",
       "FEATURE_DISABLED": "L'assistant est actuellement désactivé."
+    },
+    "templates": {
+      "starters": {
+        "expiring": "Expirations",
+        "reminders": "Rappels",
+        "updateStock": "Mettre à jour le stock",
+        "deleteMedication": "Supprimer"
+      },
+      "expiringPrefix": "Médicaments expirant dans",
+      "daysValue": "{count} jours",
+      "customDays": "Jours",
+      "remindersPrefix": "Afficher les rappels",
+      "remindersSuffix": "",
+      "reminderStatuses": {
+        "pending": "en attente",
+        "done": "terminés",
+        "all": "tous"
+      },
+      "stockPrefix": "J'ai",
+      "directions": {
+        "used": "pris",
+        "added": "ajouté"
+      },
+      "customAmount": "Quantité",
+      "unitTypes": {
+        "pills": "unités",
+        "boxes": "boîtes"
+      },
+      "stockOf": "de",
+      "deletePrefix": "Supprimer",
+      "selectMedication": "Choisir un médicament",
+      "noMedications": "Aucun médicament trouvé",
+      "run": "Exécuter"
     }
   }
 }

@@ -24,7 +24,7 @@ function makeMed(overrides: Partial<Medication> = {}): Medication {
         bareCode: '123',
         name: 'Doliprane',
         expiryDate: new Date('2028-06-01'),
-        expired: false,
+        status: 'valid',
         quantity: 16,
         unitsPerBox: 8,
         numberOfBoxes: 2,
@@ -110,6 +110,7 @@ function createMocks(role: UserRole = 'super_user') {
         updateReminderTime: jest.fn().mockResolvedValue(undefined),
         nextId: jest.fn().mockReturnValue('rem-new'),
         delete: jest.fn().mockResolvedValue(undefined),
+        findPendingIdsByMedication: jest.fn().mockResolvedValue([]),
     }
 
     const createReminderUC = { execute: jest.fn().mockResolvedValue(undefined) } as unknown as CreateReminder

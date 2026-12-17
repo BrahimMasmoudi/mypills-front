@@ -306,6 +306,7 @@ export class HandleAssistantMessage {
                 uid: auth.uid,
                 threadId: 'default',
                 locale,
+                resolutionPath: 'gemini_fallback',
                 model: 'gemini-2.5-flash',
                 latencyMs: Date.now() - startedAt,
                 tokenUsage: {

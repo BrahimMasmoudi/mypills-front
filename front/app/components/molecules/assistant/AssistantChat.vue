@@ -17,7 +17,7 @@
 
       <div class="d-flex align-center ga-1">
         <v-btn
-          v-if="assistantStore.messages && assistantStore.messages.length > 0"
+          v-if="assistantStore.allMessages.length > 0"
           icon
           size="small"
           variant="text"
@@ -67,8 +67,8 @@
 
     <div ref="messagesEndRef" class="flex-grow-1 overflow-y-auto pa-4 messages-scroll">
       <div
-        v-if="!assistantStore.messages || assistantStore.messages.length === 0"
-        class="empty-state text-center py-6 px-2"
+        v-if="assistantStore.allMessages.length === 0"
+        class="empty-state text-center py-4 px-2"
       >
         <div class="empty-icon-wrap mx-auto mb-3 d-flex align-center justify-center">
           <v-icon icon="mdi-pill" size="28" color="primary" />
@@ -79,7 +79,7 @@
         <p class="empty-subtitle text-body-2 mb-4">
           {{ t('assistant.emptySubtitle') }}
         </p>
-        <div class="d-flex flex-column ga-2 align-center">
+        <div v-if="userStore.isSuperUser" class="d-flex flex-column ga-2 align-center mb-2">
           <v-btn
             v-for="(example, idx) in examplePrompts"
             :key="idx"
@@ -97,7 +97,7 @@
 
       <div v-else class="d-flex flex-column ga-3">
         <div
-          v-for="msg in assistantStore.messages"
+          v-for="msg in assistantStore.allMessages"
           :key="msg.id"
           class="d-flex"
           :class="msg.role === 'user' ? 'justify-end' : 'justify-start'"
@@ -149,34 +149,45 @@
 
     <v-divider />
 
-    <div class="assistant-input-bar pa-3 d-flex align-end ga-2">
-      <v-textarea
-        v-model="draft"
-        :placeholder="t('assistant.inputPlaceholder')"
-        rows="1"
-        max-rows="4"
-        auto-grow
-        variant="outlined"
-        color="primary"
-        rounded="xl"
-        hide-details
-        density="compact"
-        class="assistant-textarea"
-        :disabled="assistantStore.isSending"
-        @keydown.enter.exact.prevent="handleSend"
-      />
-      <v-btn
-        color="primary"
-        icon
-        size="40"
-        elevation="0"
+    <div class="assistant-templates-bar px-3 pt-3 pb-2">
+      <AssistantTemplateBuilder
         :loading="assistantStore.isSending"
-        :disabled="!draft.trim() || assistantStore.isSending"
-        @click="handleSend"
-      >
-        <v-icon icon="mdi-send" />
-      </v-btn>
+        @run-template="handleRunTemplate"
+      />
     </div>
+
+    <template v-if="userStore.isSuperUser">
+      <v-divider />
+
+      <div class="assistant-input-bar pa-3 d-flex align-end ga-2">
+        <v-textarea
+          v-model="draft"
+          :placeholder="t('assistant.inputPlaceholder')"
+          rows="1"
+          max-rows="4"
+          auto-grow
+          variant="outlined"
+          color="primary"
+          rounded="xl"
+          hide-details
+          density="compact"
+          class="assistant-textarea"
+          :disabled="assistantStore.isSending"
+          @keydown.enter.exact.prevent="handleSend"
+        />
+        <v-btn
+          color="primary"
+          icon
+          size="40"
+          elevation="0"
+          :loading="assistantStore.isSending"
+          :disabled="!draft.trim() || assistantStore.isSending"
+          @click="handleSend"
+        >
+          <v-icon icon="mdi-send" />
+        </v-btn>
+      </div>
+    </template>
   </v-card>
 </template>
 
@@ -184,8 +195,10 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAssistantStore } from '~/store/assistant'
-import type { AssistantLocale } from '~/types/assistant'
+import { useUserStore } from '~/store/userStore'
+import type { AssistantLocale, TemplateExecutionParams } from '~/types/assistant'
 import AssistantActionCard from './AssistantActionCard.vue'
+import AssistantTemplateBuilder from './AssistantTemplateBuilder.vue'
 
 defineEmits<{
     close: []
@@ -193,13 +206,14 @@ defineEmits<{
 
 const { t, tm, rt, locale } = useI18n()
 const assistantStore = useAssistantStore()
+const userStore = useUserStore()
 const draft = ref('')
 const messagesEndRef = ref<HTMLElement | null>(null)
 
 const currentLocale = computed<AssistantLocale>(() => (locale.value === 'fr' ? 'fr' : 'en'))
 
 const latestAssistantMessageId = computed<string | null>(() => {
-    const list = assistantStore.messages
+    const list = assistantStore.allMessages
     if (!list || list.length === 0) return null
     for (let i = list.length - 1; i >= 0; i--) {
         if (list[i]?.role === 'assistant') {
@@ -225,6 +239,16 @@ async function handleSend() {
     }
 }
 
+async function handleRunTemplate(params: TemplateExecutionParams) {
+    if (params.templateId === 'expiring' || params.templateId === 'reminders') {
+        await assistantStore.executeReadTemplate(params, currentLocale.value)
+    } else if (params.templateId === 'updateStock') {
+        await assistantStore.executeWriteTemplate(params, currentLocale.value)
+    } else if (params.templateId === 'deleteMedication') {
+        await assistantStore.proposeLocalDelete(params, currentLocale.value)
+    }
+}
+
 function useExample(example: string) {
     draft.value = example
 }
@@ -234,7 +258,7 @@ async function selectChoice(value: string) {
 }
 
 watch(
-    () => assistantStore.messages?.length,
+    () => assistantStore.allMessages.length,
     async () => {
         await nextTick()
         if (messagesEndRef.value) {
@@ -276,7 +300,7 @@ watch(
 
 .messages-scroll {
   background-color: rgb(var(--v-theme-background));
-  min-height: 240px;
+  min-height: 200px;
 }
 
 .empty-icon-wrap {
@@ -363,6 +387,7 @@ watch(
   }
 }
 
+.assistant-templates-bar,
 .assistant-input-bar {
   background-color: rgb(var(--v-theme-surface));
 }
