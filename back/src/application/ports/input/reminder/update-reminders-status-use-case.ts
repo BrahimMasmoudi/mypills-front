@@ -8,5 +8,5 @@ export interface LowStockInfo {
 }
 
 export interface UpdateRemindersStatusUseCase {
-    execute(ids: string[], status: ReminderStatus, isAppActive?: boolean): Promise<LowStockInfo[]>
+    execute(ids: string[], status: ReminderStatus, isAppActive?: boolean, userId?: string): Promise<LowStockInfo[]>
 }

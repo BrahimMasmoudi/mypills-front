@@ -92,6 +92,48 @@
         <slot/>
       </v-container>
     </v-main>
+
+    <template v-if="userStore.isSuperUser">
+      <v-menu
+        v-if="!$device.isMobile"
+        v-model="isAssistantOpen"
+        :close-on-content-click="false"
+        location="start bottom"
+        :offset="12"
+      >
+        <template #activator="{ props: menuProps }">
+          <v-fab
+            v-bind="menuProps"
+            color="secondary"
+            icon="mdi-chat-processing-outline"
+            size="x-large"
+            elevation="4"
+            class="assistant-fab assistant-fab-desktop"
+            :aria-label="t('assistant.title')"
+          />
+        </template>
+
+        <div class="assistant-popover">
+          <AssistantChat @close="isAssistantOpen = false" />
+        </div>
+      </v-menu>
+
+      <template v-else>
+        <v-fab
+          color="secondary"
+          icon="mdi-chat-processing-outline"
+          size="x-large"
+          elevation="4"
+          class="assistant-fab assistant-fab-mobile"
+          :aria-label="t('assistant.title')"
+          @click="isAssistantOpen = true"
+        />
+
+        <v-dialog v-model="isAssistantOpen" fullscreen>
+          <AssistantChat @close="isAssistantOpen = false" />
+        </v-dialog>
+      </template>
+    </template>
   </v-app>
 </template>
 
@@ -114,6 +156,9 @@ import DocumentScannerDialog, { type UploadDocumentsData } from '~/components/mo
 import { useDocumentsStore } from '~/store/documents';
 import NotificationGuideDialog from '~/components/molecules/NotificationGuideDialog.vue';
 import CreateMedicationDialog from '~/components/molecules/medications/CreateMedicationDialog.vue';
+import AssistantChat from '~/components/molecules/assistant/AssistantChat.vue';
+
+const isAssistantOpen = ref(false)
 
 const { t } = useI18n()
 const { $open, $device } = useNuxtApp()
@@ -254,5 +299,25 @@ const openScanDocumentDialog = async () => {
 
 .cursor-pointer {
   cursor: pointer;
+}
+
+.assistant-fab {
+  position: fixed;
+  z-index: 1005;
+}
+
+.assistant-fab-desktop {
+  bottom: 104px;
+  right: 16px;
+}
+
+.assistant-fab-mobile {
+  bottom: 156px;
+  right: 16px;
+}
+
+.assistant-popover {
+  width: 420px;
+  max-width: calc(100vw - 104px);
 }
 </style>

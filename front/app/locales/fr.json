@@ -379,5 +379,48 @@
     "taken": "Oui, c'est fait",
     "postpone1h": "Dans 1 heure",
     "postponeLater": "Plus tard..."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Gérez votre armoire et vos rappels en langage naturel",
+    "clearChat": "Effacer la discussion",
+    "inputPlaceholder": "Posez une question sur vos médicaments ou rappels...",
+    "thinking": "Réflexion...",
+    "retry": "Réessayer",
+    "emptyTitle": "Comment puis-je vous aider ?",
+    "emptySubtitle": "Essayez l'un de ces exemples ou écrivez votre demande :",
+    "examples": [
+      "Montre-moi tous mes médicaments",
+      "Quels médicaments expirent le mois prochain ?",
+      "J'ai pris 2 comprimés de Doliprane",
+      "Rappelle-moi de prendre Doliprane demain à 9h"
+    ],
+    "actions": {
+      "addMedication": "Ajouter un médicament",
+      "updateMedication": "Modifier un médicament",
+      "deleteMedication": "Supprimer un médicament",
+      "updateMedicationQuantity": "Ajuster le stock",
+      "createReminder": "Créer un rappel",
+      "updateReminder": "Modifier un rappel",
+      "deleteReminder": "Supprimer un rappel"
+    },
+    "status": {
+      "pending": "En attente de confirmation",
+      "executing": "Exécution...",
+      "consumed": "Confirmé",
+      "cancelled": "Annulé",
+      "expired": "Expiré",
+      "failed": "Échec"
+    },
+    "errors": {
+      "PERMISSION_DENIED": "Vous n'avez pas l'autorisation d'utiliser l'assistant.",
+      "QUOTA_EXCEEDED": "Limite quotidienne atteinte (15 messages/jour). Réessayez demain.",
+      "TOKEN_EXPIRED": "Cette proposition a expiré. Veuillez reformuler votre demande.",
+      "TOKEN_CONFLICT": "L'action n'a pas pu être exécutée car l'élément a changé ou est déjà en cours.",
+      "VALIDATION_ERROR": "Certains paramètres sont invalides. Veuillez préciser votre demande.",
+      "AI_PROVIDER_ERROR": "Le service IA est temporairement indisponible. Veuillez réessayer.",
+      "BACKEND_ERROR": "Une erreur est survenue lors du traitement de votre demande.",
+      "FEATURE_DISABLED": "L'assistant est actuellement désactivé."
+    }
   }
 }

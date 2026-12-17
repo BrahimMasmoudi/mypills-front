@@ -5,7 +5,10 @@ export class DeleteReminders implements DeleteReminderUseCase {
     constructor(private reminderRepo: ReminderRepository) {
     }
 
-    async execute(reminderIds : ReminderId[]): Promise<void> {
+    async execute(reminderIds: ReminderId[], userId?: string): Promise<void> {
+        if (userId !== undefined) {
+            return await this.reminderRepo.delete(reminderIds, userId)
+        }
         return await this.reminderRepo.delete(reminderIds)
     }
 }
