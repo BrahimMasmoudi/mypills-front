@@ -310,10 +310,11 @@ const openScanDocumentDialog = async () => {
 
 .assistant-popover {
   position: fixed;
-  bottom: 104px;
+  bottom: 96px;
   right: 92px;
-  z-index: 1006;
+  z-index: 1010;
   width: 420px;
   max-width: calc(100vw - 112px);
+  height: min(560px, calc(100dvh - 176px));
 }
 </style>

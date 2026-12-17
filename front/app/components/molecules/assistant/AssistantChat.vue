@@ -326,7 +326,7 @@ watch(
 .assistant-modal-card {
   background-color: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
-  height: min(640px, 82dvh);
+  height: 100%;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
 
