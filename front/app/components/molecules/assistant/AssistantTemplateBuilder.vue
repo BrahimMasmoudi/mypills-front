@@ -8,6 +8,7 @@
         :variant="activeTemplate === starter.id ? 'flat' : 'tonal'"
         size="small"
         clickable
+        :data-cy="`assistant-starter-${starter.id}`"
         @click="selectStarter(starter.id)"
       >
         <v-icon :icon="starter.icon" size="14" class="mr-1" />
@@ -203,6 +204,7 @@
               variant="tonal"
               size="small"
               clickable
+              data-cy="assistant-select-med-chip"
               aria-haspopup="menu"
             >
               {{ selectedMedication?.name ?? t('assistant.templates.selectMedication') }}
@@ -252,6 +254,7 @@
               variant="tonal"
               size="small"
               clickable
+              data-cy="assistant-select-med-chip"
               aria-haspopup="menu"
             >
               {{ selectedMedication?.name ?? t('assistant.templates.selectMedication') }}
@@ -302,6 +305,7 @@
           size="x-small"
           color="primary"
           variant="flat"
+          data-cy="assistant-template-run"
           :disabled="!canSubmit || loading"
           :loading="loading"
           @click="submitTemplate"

@@ -22,6 +22,7 @@
           size="small"
           variant="text"
           color="secondary"
+          data-cy="assistant-clear-button"
           :title="t('assistant.clearChat')"
           :loading="assistantStore.isClearing"
           @click="assistantStore.clearThread()"
@@ -33,6 +34,7 @@
           size="small"
           variant="text"
           color="secondary"
+          data-cy="assistant-close-button"
           @click="$emit('close')"
         >
           <v-icon icon="mdi-close" />
@@ -110,6 +112,7 @@
             <div
               v-if="msg.reminders && msg.reminders.length > 0"
               class="reminder-schedule-list mt-2"
+              data-cy="assistant-reminder-list"
             >
               <div
                 v-for="rem in msg.reminders"

@@ -4,6 +4,7 @@
     class="mt-2 pa-3 action-preview-card"
     :class="`action-status-${effectiveStatus}`"
     rounded="lg"
+    data-cy="assistant-action-card"
   >
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
       <v-chip
@@ -19,6 +20,7 @@
         :color="cardColor"
         variant="outlined"
         class="action-chip"
+        data-cy="assistant-action-status"
       >
         {{ t(`assistant.status.${effectiveStatus}`) }}
       </v-chip>
@@ -34,6 +36,7 @@
         color="primary"
         variant="flat"
         rounded="lg"
+        data-cy="assistant-confirm-button"
         :loading="loading"
         :disabled="loading"
         @click="$emit('confirm')"
@@ -45,6 +48,7 @@
         variant="outlined"
         color="secondary"
         rounded="lg"
+        data-cy="assistant-cancel-button"
         :disabled="loading"
         @click="$emit('cancel')"
       >

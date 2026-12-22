@@ -1,6 +1,7 @@
 import { defineConfig } from 'cypress'
 import { plugin as cypressFirebasePlugin } from 'cypress-firebase'
 import * as admin from 'firebase-admin'
+import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getStorage } from 'firebase-admin/storage'
 
@@ -35,7 +36,7 @@ export default defineConfig({
 
             process.env.GCLOUD_PROJECT = projectId
 
-            if (admin.getApps().length === 0) {
+            if (getApps().length === 0) {
                 let credential
                 const saEnv = process.env.CYPRESS_FIREBASE_SERVICE_ACCOUNT || process.env.SERVICE_ACCOUNT
 
@@ -43,13 +44,13 @@ export default defineConfig({
                     try {
                         // Handle both stringified JSON and potential raw objects
                         const serviceAccount = typeof saEnv === 'string' ? JSON.parse(saEnv) : saEnv
-                        credential = admin.cert(serviceAccount)
+                        credential = cert(serviceAccount)
                     } catch (e) {
                         console.error("Cypress Config: Failed to parse Service Account JSON", e)
                     }
                 }
 
-                admin.initializeApp({
+                initializeApp({
                     projectId: projectId,
                     storageBucket: 'my-pills-staging-460b5.firebasestorage.app',
                     // Only include credential if it was successfully created

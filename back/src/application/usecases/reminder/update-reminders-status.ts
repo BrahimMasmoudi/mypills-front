@@ -18,11 +18,7 @@ export class UpdateRemindersStatus implements UpdateRemindersStatusUseCase {
     }
 
     async execute(ids: string[], status: ReminderStatus, isAppActive = false, userId?: string): Promise<LowStockInfo[]> {
-        if (userId !== undefined) {
-            await this.reminderRepo.updateRemindersStatus(ids, status, userId)
-        } else {
-            await this.reminderRepo.updateRemindersStatus(ids, status)
-        }
+        await this.reminderRepo.updateRemindersStatus(ids, status, userId)
 
         const lowStockItems: LowStockInfo[] = []
 

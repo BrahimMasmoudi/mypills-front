@@ -101,6 +101,7 @@
           size="x-large"
           elevation="4"
           class="assistant-fab assistant-fab-desktop"
+          data-cy="assistant-fab"
           :aria-label="t('assistant.title')"
           @click="isAssistantOpen = !isAssistantOpen"
         />
@@ -117,6 +118,7 @@
           size="x-large"
           elevation="4"
           class="assistant-fab assistant-fab-mobile"
+          data-cy="assistant-fab-mobile"
           :aria-label="t('assistant.title')"
           @click="isAssistantOpen = true"
         />
