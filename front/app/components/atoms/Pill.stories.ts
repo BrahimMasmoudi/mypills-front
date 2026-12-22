@@ -64,8 +64,27 @@ export const Scanned: Story = {
         medication: {
             ...baseMedication,
             bareCode: '1234567890123',
-            name: 'Old Medication',
-            expiryDate: new Date(2023, 0, 1),
+            name: 'Amoxicilline 500 mg, gélule',
+            details: {
+                ...baseMedication.details,
+                form: 'Gélule',
+            },
         },
     },
-}
+};
+
+export const LiquidMl: Story = {
+    args: {
+        medication: {
+            ...baseMedication,
+            name: 'Doliprane 2,4% Suspension buvable',
+            unit: 'ml',
+            quantity: 100,
+            unitsPerBox: 100,
+            details: {
+                ...baseMedication.details,
+                form: 'Suspension buvable',
+            },
+        },
+    },
+};
