@@ -10,11 +10,17 @@
     data-cy="create-medication-dialog"
     @keydown.esc="cancelAndClose"
   >
-    <v-card class="rounded-xl pa-6" elevation="24">
+    <v-card class="mypills-card rounded-xl pa-6" elevation="8">
       <!-- Header -->
       <div class="d-flex flex-column align-center text-center mb-6">
-        <v-avatar color="primary-lighten-5" size="64">
-          <v-icon icon="mdi-pill" color="primary" size="46"/>
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="56"
+          rounded="xl"
+          class="mb-3"
+        >
+          <v-icon icon="mdi-pill" size="30"/>
         </v-avatar>
         <v-card-title class="text-h5 font-weight-bold pt-0 pb-1">
           {{ t('dialogCreate.title') }}
@@ -68,12 +74,12 @@
                 @click:close="medication.name = null"
               >
                 <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-                {{ typeof item === 'object' ? item.name : item }}
+                {{ typeof item === 'object' ? (item.raw?.name ?? item.title) : item }}
               </v-chip>
             </template>
 
             <template #item="{ props, item }">
-              <v-list-item v-bind="props" :subtitle="item.details?.form"/>
+              <v-list-item v-bind="props" :subtitle="item.raw?.details?.form"/>
             </template>
 
             <template #append-inner>
@@ -307,12 +313,12 @@
               @click:close="medication.name = null"
             >
               <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-              {{ typeof item === 'object' ? item.name : item }}
+              {{ typeof item === 'object' ? (item.raw?.name ?? item.title) : item }}
             </v-chip>
           </template>
 
           <template #item="{ props, item }">
-            <v-list-item v-bind="props" :subtitle="item.details?.form"/>
+            <v-list-item v-bind="props" :subtitle="item.raw?.details?.form"/>
           </template>
 
           <template #append-inner>

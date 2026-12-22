@@ -3,7 +3,7 @@
     variant="outlined"
     class="mt-2 pa-3 action-preview-card"
     :class="`action-status-${effectiveStatus}`"
-    rounded="lg"
+    rounded="xl"
     data-cy="assistant-action-card"
   >
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">

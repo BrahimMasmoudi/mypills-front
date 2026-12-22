@@ -1,7 +1,7 @@
 <template>
   <div class="w-100 d-flex justify-center align-center position-relative">
     <div v-if="!isMobile" class="desktop-header">
-      <v-sheet class="d-flex align-center justify-space-between" width="100%">
+      <v-sheet color="transparent" class="d-flex align-center justify-space-between" width="100%">
         <!-- Left Side: Discovery -->
         <AtomsSearchInput
           :model-value="searchQuery"

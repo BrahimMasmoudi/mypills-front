@@ -1,17 +1,18 @@
 <template>
-  <v-card variant="outlined" class="rounded-lg hover-card">
-    <div class="d-flex flex-column pa-3">
-      <div class="d-flex align-center mb-2">
+  <v-card elevation="0" rounded="xl" class="mypills-card hover-card">
+    <div class="d-flex flex-column pa-4">
+      <div class="d-flex align-center ga-3">
         <v-avatar
-          color="primary-lighten-5"
+          color="primary"
+          variant="tonal"
           rounded="lg"
-          size="48"
-          class="mr-3"
+          size="44"
+          class="flex-shrink-0"
         >
-          <v-icon icon="mdi-file-pdf-box" color="primary" size="32"/>
+          <v-icon icon="mdi-file-pdf-box" size="26"/>
         </v-avatar>
 
-        <div class="overflow-hidden flex-grow-1">
+        <div class="overflow-hidden flex-grow-1 min-w-0">
           <v-text-field
             v-if="isEditing"
             v-model="localName"
@@ -25,19 +26,21 @@
             @click:append-inner="save"
           />
           <div v-else class="text-subtitle-1 font-weight-bold text-truncate">{{ doc.name }}</div>
-          <div class="text-caption text-medium-emphasis">{{ formattedDate }}</div>
+          <div class="text-caption text-medium-emphasis tabular-nums">{{ formattedDate }}</div>
         </div>
       </div>
     </div>
 
-    <v-divider/>
+    <v-divider class="border-opacity-50"/>
 
-    <v-card-actions class="justify-end px-2 py-1">
+    <v-card-actions class="justify-end px-3 py-2 ga-1">
       <v-btn
         icon="mdi-share-variant-outline"
         variant="text"
         color="primary"
         size="small"
+        rounded="lg"
+        aria-label="Share"
         @click="$emit('share', doc)"
       />
       <v-btn
@@ -45,13 +48,17 @@
         variant="text"
         color="primary"
         size="small"
+        rounded="lg"
+        aria-label="View"
         @click="$emit('view', doc.fileUrl)"
       />
       <v-btn
         icon="mdi-pencil-outline"
         variant="text"
-        color="grey-darken-1"
+        color="medium-emphasis"
         size="small"
+        rounded="lg"
+        aria-label="Rename"
         @click="toggleEdit"
       />
       <v-btn
@@ -59,6 +66,8 @@
         variant="text"
         color="error"
         size="small"
+        rounded="lg"
+        aria-label="Delete"
         @click="$emit('delete', doc)"
       />
     </v-card-actions>

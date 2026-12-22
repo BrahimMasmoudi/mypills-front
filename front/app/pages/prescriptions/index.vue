@@ -1,18 +1,19 @@
 <template>
-  <v-sheet class="pa-4 h-100 overflow-hidden">
-    <div class="d-flex flex-column flex-sm-row align-sm-center justify-space-between mb-6">
-      <div>
-        <h1 class="text-h4 font-weight-bold text-primary mb-2">{{ t('nav.prescriptions') }}</h1>
-        <p class="text-body-1 text-medium-emphasis">{{ t('prescriptions.subtitle') }}</p>
+  <v-sheet color="transparent" class="pa-4 pa-sm-6 pb-24 min-h-full">
+    <div class="d-flex flex-column flex-sm-row align-sm-center justify-space-between ga-4 mb-6">
+      <div class="min-w-0">
+        <h1 class="text-h5 text-sm-h4 font-weight-bold text-primary mb-1">{{ t('nav.prescriptions') }}</h1>
+        <p class="text-body-2 text-sm-body-1 text-medium-emphasis mb-0">{{ t('prescriptions.subtitle') }}</p>
       </div>
-      <v-responsive :max-width="$device.isDesktop ? '300px' : '100%'" class="mt-4 mt-sm-0">
+      <v-responsive :max-width="!isMobileViewport ? '320px' : '100%'" class="w-100">
         <v-text-field
           v-model="searchQuery"
           :placeholder="t('prescriptions.search')"
           prepend-inner-icon="mdi-magnify"
           variant="outlined"
+          bg-color="surface"
           density="comfortable"
-          rounded="pill"
+          rounded="lg"
           hide-details
           clearable
           color="primary"
@@ -24,23 +25,29 @@
       v-if="docStore.isLoading"
       justify="center"
       align="center"
-      class="fill-height"
+      class="py-16"
     >
-      <v-progress-circular indeterminate color="primary" size="64"/>
+      <v-progress-circular indeterminate color="primary" size="48"/>
     </v-row>
 
     <v-sheet
       v-else-if="filteredDocuments.length === 0"
-      height="80%"
-      class="d-flex flex-column align-center justify-center"
+      color="transparent"
+      class="d-flex flex-column align-center justify-center py-16 text-center"
     >
-      <v-icon
-        :icon="searchQuery ? 'mdi-file-search-outline' : 'mdi-file-hidden'"
-        size="80"
-        color="grey-lighten-1"
+      <v-avatar
+        color="primary"
+        variant="tonal"
+        size="72"
+        rounded="xl"
         class="mb-4"
-      />
-      <p class="text-h6 text-medium-emphasis">{{
+      >
+        <v-icon
+          :icon="searchQuery ? 'mdi-file-search-outline' : 'mdi-file-document-outline'"
+          size="36"
+        />
+      </v-avatar>
+      <p class="text-h6 font-weight-semibold text-medium-emphasis">{{
         searchQuery ? t('prescriptions.noResults') : t('prescriptions.empty')
       }}</p>
     </v-sheet>
@@ -63,6 +70,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useDisplay } from 'vuetify'
 import { format } from 'date-fns'
 import { fr, enUS } from 'date-fns/locale'
 import { useDocumentsStore } from '~/store/documents';
@@ -71,8 +79,10 @@ import ValidationWithWarningDialog from '~/components/molecules/ValidationWithWa
 import MoleculesShareDialog from '~/components/molecules/ShareDialog.vue';
 
 const { t, locale } = useI18n()
+const { smAndDown } = useDisplay()
+const { $open, $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 const docStore = useDocumentsStore()
-const { $open } = useNuxtApp()
 const dateLocales: Record<string, any> = { fr, en: enUS }
 
 const searchQuery = ref('')

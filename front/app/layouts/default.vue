@@ -1,21 +1,23 @@
 <template>
   <v-app>
-    <v-app-bar elevation="0" border="b">
+    <v-app-bar elevation="0" border="b" color="surface">
       <div class="d-flex align-center w-100 px-4">
         <v-btn
-          v-if="$device.isDesktop"
+          v-if="!isMobileViewport"
           icon
           variant="text"
           class="mr-2"
+          :aria-label="drawer ? 'Close navigation menu' : 'Open navigation menu'"
+          :aria-expanded="drawer"
           @click.stop="drawer = !drawer"
         >
           <v-icon :icon="drawer ? 'mdi-close' : 'mdi-menu'"/>
         </v-btn>
 
-        <div class="d-flex align-center cursor-pointer">
+        <NuxtLink to="/medications" class="d-flex align-center text-decoration-none cursor-pointer">
           <nuxt-icon name="application-icon" filled class="app-title-icon mr-2"/>
           <span class="app-title-text text-primary">{{ t('title') }}</span>
-        </div>
+        </NuxtLink>
 
         <v-spacer/>
 
@@ -25,27 +27,29 @@
       </div>
     </v-app-bar>
 
-    <LayoutNavigationDrawer v-if="$device.isDesktop" v-model="drawer"/>
+    <LayoutNavigationDrawer v-if="!isMobileViewport" v-model="drawer"/>
 
-    <LayoutBottomDrawer v-if="$device.isMobile"/>
+    <LayoutBottomDrawer v-if="isMobileViewport"/>
 
     <v-speed-dial
       v-model="isDialOpen"
       location="bottom end"
       transition="slide-y-reverse-transition"
+      class="main-speed-dial"
     >
       <template #activator="{ props: activatorProps }">
         <v-fab
           v-bind="activatorProps"
           color="primary"
-          size="x-large"
+          size="large"
           app
           data-cy="fab-button"
+          :aria-label="t('add-pill')"
           :icon="isDialOpen ? 'mdi-close' : 'mdi-plus'"
           location="bottom end"
-          :extended="!$device.isMobile"
-          :text="!$device.isMobile ? t('add-pill') : ''"
-          class="mr-4 mb-4"
+          :extended="!isMobileViewport"
+          :text="!isMobileViewport ? t('add-pill') : ''"
+          class="mr-4 mb-4 main-fab"
         />
       </template>
 
@@ -87,19 +91,19 @@
       </v-btn>
     </v-speed-dial>
 
-    <v-main class="bg-grey-lighten-4">
+    <v-main class="app-main-canvas">
       <v-container fluid class="pa-0 h-100">
         <slot/>
       </v-container>
     </v-main>
 
     <template v-if="userStore.user">
-      <template v-if="!$device.isMobile">
+      <template v-if="!isMobileViewport">
         <v-fab
           color="secondary"
           :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
-          size="x-large"
-          elevation="4"
+          size="large"
+          elevation="3"
           class="assistant-fab assistant-fab-desktop"
           data-cy="assistant-fab"
           :aria-label="t('assistant.title')"
@@ -115,8 +119,8 @@
         <v-fab
           color="secondary"
           icon="mdi-chat-processing-outline"
-          size="x-large"
-          elevation="4"
+          size="large"
+          elevation="3"
           class="assistant-fab assistant-fab-mobile"
           data-cy="assistant-fab-mobile"
           :aria-label="t('assistant.title')"
@@ -151,11 +155,14 @@ import { useDocumentsStore } from '~/store/documents';
 import NotificationGuideDialog from '~/components/molecules/NotificationGuideDialog.vue';
 import CreateMedicationDialog from '~/components/molecules/medications/CreateMedicationDialog.vue';
 import AssistantChat from '~/components/molecules/assistant/AssistantChat.vue';
+import { useDisplay } from 'vuetify';
 
 const isAssistantOpen = ref(false)
+const { smAndDown } = useDisplay()
 
 const { t } = useI18n()
 const { $open, $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 const { selectedCountry } = storeToRefs(useCountryStore())
 const medicationStore = useMedicationsStore()
 const reminderStore = useReminderStore()
@@ -295,18 +302,27 @@ const openScanDocumentDialog = async () => {
   cursor: pointer;
 }
 
+.app-main-canvas {
+  background-color: var(--bg-surface);
+}
+
+.main-speed-dial,
+.main-fab {
+  z-index: 1006 !important;
+}
+
 .assistant-fab {
   position: fixed;
   z-index: 1005;
 }
 
 .assistant-fab-desktop {
-  bottom: 104px;
+  bottom: 92px;
   right: 16px;
 }
 
 .assistant-fab-mobile {
-  bottom: 156px;
+  bottom: 140px;
   right: 16px;
 }
 

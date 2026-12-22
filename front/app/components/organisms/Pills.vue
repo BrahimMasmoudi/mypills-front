@@ -14,7 +14,8 @@
       key="loaded"
       width="100%"
       height="calc(100vh - 64px)"
-      class="d-flex flex-column align-start mb-2 overflow-hidden pa-4"
+      color="transparent"
+      class="d-flex flex-column align-start overflow-hidden pa-4 pa-sm-6"
     >
       <div class="w-100 flex-shrink-0">
         <MoleculesMedicationsSearchSort
@@ -23,7 +24,7 @@
           v-model:view-type="viewType"
           :sort-order="sortOrder"
           :sort-options="sortOptions"
-          :is-mobile="$device.isMobile"
+          :is-mobile="isMobileViewport"
           @toggle-sort-order="toggleSortOrder"
         />
       </div>
@@ -48,6 +49,11 @@
 
 <script setup lang="ts">
 import type { Medication } from '~/types/medication'
+import { useDisplay } from 'vuetify'
+
+const { smAndDown } = useDisplay()
+const { $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 
 const { medications } = defineProps<{
   medications: Medication[] | undefined
