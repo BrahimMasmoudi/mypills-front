@@ -137,7 +137,7 @@
               elevation="4"
               :min="new Date()"
               :max="new Date(new Date().getFullYear() + 17, 11, 31)"
-              :year="new Date().getFullYear()"
+              :year="selectedYear"
               hide-header
               rounded="lg"
               style="color: rgb(var(--v-theme-primary)) !important"
@@ -376,6 +376,7 @@
             elevation="4"
             :min="new Date()"
             :max="new Date(new Date().getFullYear() + 17, 11, 31)"
+            :year="selectedYear"
             hide-header
             rounded="lg"
             style="color: rgb(var(--v-theme-primary)) !important"
@@ -553,9 +554,15 @@ watch(
   }
 )
 
-const selectedYear = ref()
-const selectedMonth = ref()
+const selectedYear = ref(new Date().getFullYear())
+const selectedMonth = ref(new Date().getMonth())
 const viewMode = ref<'month' | 'months' | 'year'>('year')
+
+watch(dateMenuIsOpen, (open) => {
+  if (open) {
+    viewMode.value = 'year'
+  }
+})
 
 const updateViewMode = (mode: 'month' | 'months' | 'year') => {
   viewMode.value = mode === 'year' ? 'year' : 'months'
