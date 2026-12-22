@@ -1,5 +1,5 @@
 <template>
-  <v-sheet v-if="medications?.length ?? 0 > 0" width="100%">
+  <v-sheet v-if="medications?.length ?? 0 > 0" width="100%" color="transparent">
     <TransitionGroup
       tag="div"
       :name="suppressTransitions ? '' : 'pill-grid'"

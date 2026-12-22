@@ -17,11 +17,11 @@
 }
 
 .dark-mode {
-  --bg-surface: #0f172a;
-  --text-main: #f8fafc;
-  --card-bg: #1e293b;
-  --card-border: rgba(248, 250, 252, 0.1);
-  --card-hover-border: rgba(129, 140, 248, 0.4);
+  --bg-surface: rgb(var(--v-theme-background));
+  --text-main: rgb(var(--v-theme-on-surface));
+  --card-bg: rgb(var(--v-theme-surface));
+  --card-border: rgba(255, 255, 255, 0.12);
+  --card-hover-border: rgba(var(--v-theme-primary), 0.45);
   --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   --card-shadow-hover: 0 12px 24px -8px rgba(0, 0, 0, 0.45);
 }
