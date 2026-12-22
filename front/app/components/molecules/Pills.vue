@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-  padding: 8px 4px 88px;
+  padding: 8px 0 120px;
   align-items: stretch;
 }
 

@@ -21,7 +21,17 @@
 
         <v-spacer/>
 
-        <div v-if="userStore.user" class="d-flex align-center">
+        <div v-if="userStore.user" class="d-flex align-center ga-2">
+          <v-btn
+            :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
+            variant="tonal"
+            color="primary"
+            size="small"
+            rounded="lg"
+            :data-cy="isMobileViewport ? 'assistant-fab-mobile' : 'assistant-fab'"
+            :aria-label="t('assistant.title')"
+            @click="isAssistantOpen = !isAssistantOpen"
+          />
           <MoleculesUserMenu/>
         </div>
       </div>
@@ -98,39 +108,13 @@
     </v-main>
 
     <template v-if="userStore.user">
-      <template v-if="!isMobileViewport">
-        <v-fab
-          color="secondary"
-          :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
-          size="large"
-          elevation="3"
-          class="assistant-fab assistant-fab-desktop"
-          data-cy="assistant-fab"
-          :aria-label="t('assistant.title')"
-          @click="isAssistantOpen = !isAssistantOpen"
-        />
+      <div v-if="!isMobileViewport && isAssistantOpen" class="assistant-popover">
+        <AssistantChat @close="isAssistantOpen = false" />
+      </div>
 
-        <div v-if="isAssistantOpen" class="assistant-popover">
-          <AssistantChat @close="isAssistantOpen = false" />
-        </div>
-      </template>
-
-      <template v-else>
-        <v-fab
-          color="secondary"
-          icon="mdi-chat-processing-outline"
-          size="large"
-          elevation="3"
-          class="assistant-fab assistant-fab-mobile"
-          data-cy="assistant-fab-mobile"
-          :aria-label="t('assistant.title')"
-          @click="isAssistantOpen = true"
-        />
-
-        <v-dialog v-model="isAssistantOpen" fullscreen>
-          <AssistantChat @close="isAssistantOpen = false" />
-        </v-dialog>
-      </template>
+      <v-dialog v-else-if="isMobileViewport" v-model="isAssistantOpen" fullscreen>
+        <AssistantChat @close="isAssistantOpen = false" />
+      </v-dialog>
     </template>
   </v-app>
 </template>
@@ -311,28 +295,13 @@ const openScanDocumentDialog = async () => {
   z-index: 1006 !important;
 }
 
-.assistant-fab {
-  position: fixed;
-  z-index: 1005;
-}
-
-.assistant-fab-desktop {
-  bottom: 92px;
-  right: 16px;
-}
-
-.assistant-fab-mobile {
-  bottom: 140px;
-  right: 16px;
-}
-
 .assistant-popover {
   position: fixed;
-  bottom: 96px;
-  right: 92px;
+  top: 72px;
+  right: 16px;
   z-index: 1010;
   width: 420px;
-  max-width: calc(100vw - 112px);
-  height: min(560px, calc(100dvh - 176px));
+  max-width: calc(100vw - 32px);
+  height: min(560px, calc(100dvh - 104px));
 }
 </style>

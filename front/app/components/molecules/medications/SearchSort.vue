@@ -60,6 +60,7 @@
         
         <v-btn
           icon="'mdi-sort'"
+          variant="outlined"
           color="primary"
           class="ml-2"
           @click="sortSheetOpen = true"

@@ -15,9 +15,9 @@
       width="100%"
       height="calc(100vh - 64px)"
       color="transparent"
-      class="d-flex flex-column align-start overflow-hidden pa-4 pa-sm-6"
+      class="d-flex flex-column align-center overflow-hidden pa-4 pa-sm-6"
     >
-      <div class="w-100 flex-shrink-0">
+      <div class="w-100 flex-shrink-0" style="max-width: 1200px;">
         <MoleculesMedicationsSearchSort
           v-model:search-query="searchQuery"
           v-model:sort-by="sortBy"
@@ -29,7 +29,7 @@
         />
       </div>
 
-      <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column">
+      <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column" style="max-width: 1200px;">
         <MoleculesMedicationsTabs
           v-model="tab"
           :view-type="viewType"

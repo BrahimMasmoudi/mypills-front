@@ -23,9 +23,7 @@
           rounded="lg"
           class="flex-shrink-0 mt-05"
         >
-          <span class="text-subtitle-1 font-weight-bold">
-            {{ medication.name.charAt(0).toUpperCase() }}
-          </span>
+          <v-icon :icon="formIcon" size="22" />
         </v-avatar>
 
         <div class="min-w-0 flex-grow-1">
@@ -116,18 +114,18 @@
 
     <div class="d-flex flex-wrap align-center ga-2 px-4 pb-3 pt-1 flex-grow-1 align-content-start">
       <v-chip
-        :color="medication.status === 'expired' ? 'error' : 'success'"
+        :color="expiryChipColor"
         :variant="medication.status === 'expired' ? 'flat' : 'tonal'"
         size="small"
         rounded="pill"
-        class="font-weight-medium tabular-nums"
+        class="font-weight-semibold tabular-nums"
       >
         <v-icon
           start
-          icon="mdi-calendar-clock"
+          :icon="isExpiringSoon ? 'mdi-clock-alert-outline' : 'mdi-calendar-clock'"
           size="14"
         />
-        {{ parseDate(medication.expiryDate) }}
+        Exp. {{ parseDate(medication.expiryDate) }}
       </v-chip>
 
       <v-chip
@@ -135,14 +133,14 @@
         variant="tonal"
         size="small"
         rounded="pill"
-        class="font-weight-medium tabular-nums"
+        class="font-weight-semibold tabular-nums"
       >
         <v-icon
           start
           icon="mdi-package-variant-closed"
           size="14"
         />
-        {{ medication.numberOfBoxes }}
+        {{ medication.numberOfBoxes }} {{ t('meds.numberOfBoxes', medication.numberOfBoxes) }}
       </v-chip>
     </div>
 
@@ -169,15 +167,15 @@
             medication.status === 'expired' ? 'text-error' : 'text-high-emphasis',
             { 'quantity-pulse': isQuantityPulsing },
           ]"
-        >{{ medication.quantity }}<span v-if="medication.unit === 'ml'" class="text-caption font-weight-medium ml-1">{{ t('meds.ml') }}</span></span>
-        <span class="text-caption text-medium-emphasis">
-          {{ medication.unit === 'ml' ? t('meds.ml') : t('meds.quantity') }}
+        >{{ medication.quantity }}</span>
+        <span class="text-caption font-weight-medium text-medium-emphasis">
+          {{ quantityUnitLabel }}
         </span>
       </div>
 
       <v-btn
         icon="mdi-plus"
-        variant="flat"
+        variant="tonal"
         :color="medication.status === 'expired' ? 'error' : 'primary'"
         data-cy="increment-button"
         size="small"
@@ -315,6 +313,42 @@ const getTranslatedForm = (form: string) => {
   return t('meds.quantity')
 }
 
+const formIcon = computed(() => {
+  if (medication.unit === 'ml') return 'mdi-bottle-tonic-outline'
+  const form = medication.details?.form?.toLowerCase() ?? ''
+  if (form.includes('supposit')) return 'mdi-medical-bag'
+  if (form.includes('sirop') || form.includes('solution') || form.includes('suspension')) return 'mdi-bottle-tonic-outline'
+  if (form.includes('gélule') || form.includes('capsule')) return 'mdi-pill'
+  return 'mdi-pill'
+})
+
+const isExpiringSoon = computed(() => {
+  if (medication.status === 'expired') return false
+  const raw = medication.expiryDate as any
+  const expiryMs = raw?.toDate ? raw.toDate().getTime() : new Date(raw).getTime()
+  if (Number.isNaN(expiryMs)) return false
+  const daysUntilExpiry = (expiryMs - Date.now()) / (1000 * 60 * 60 * 24)
+  return daysUntilExpiry > 0 && daysUntilExpiry <= 90
+})
+
+const expiryChipColor = computed(() => {
+  if (medication.status === 'expired') return 'error'
+  if (isExpiringSoon.value) return 'warning'
+  return 'success'
+})
+
+const quantityUnitLabel = computed(() => {
+  if (medication.unit === 'ml') return t('meds.ml')
+  const form = medication.details?.form
+  if (form) {
+    const key = form.toLowerCase().split(' ')[0] as MedicationForm
+    if (VALID_FORMS.includes(key)) {
+      return t(`forms.${key}`, medication.quantity)
+    }
+  }
+  return t('meds.pills', medication.quantity)
+})
+
 
 </script>
 
@@ -326,6 +360,12 @@ const getTranslatedForm = (form: string) => {
 .pill-name-text {
   line-height: 1.3;
   word-break: break-word;
+}
+
+@media (min-width: 600px) {
+  .pill-name-text {
+    min-height: 2.6em;
+  }
 }
 
 .min-w-0 {
