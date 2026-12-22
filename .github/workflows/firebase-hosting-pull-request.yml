@@ -38,7 +38,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -70,7 +70,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -142,7 +142,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -200,7 +200,7 @@ jobs:
         run: printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > back/.env
 
       - name: '🚀 Deploy to Firebase Staging'
-        uses: w9jds/firebase-action@v15.37.0
+        uses: w9jds/firebase-action@v15.38.1
         with:
           args: deploy --only functions,hosting,firestore,storage --project my-pills-staging-460b5 --force
         env:
@@ -230,7 +230,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
