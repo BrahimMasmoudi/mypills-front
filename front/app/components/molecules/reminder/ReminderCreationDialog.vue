@@ -78,9 +78,7 @@
                 <template #item="{ props, item }">
                   <v-list-item
                     v-bind="props"
-                    :subtitle="item.raw.unit === 'ml'
-                      ? `${item.raw.quantity} ${t('meds.ml')} ${t('reminderDialog.available')}`
-                      : `${item.raw.quantity} ${t('meds.pills', item.raw.quantity)} ${t('reminderDialog.available')}`"
+                    :subtitle="getMedicationSubtitle(item)"
                   />
                 </template>
               </v-select>
@@ -367,6 +365,14 @@ const { $open } = useNuxtApp()
 const isActive = ref(true)
 const loading = ref(false)
 const isLongTerm = ref(false)
+
+const getMedicationSubtitle = (slotItem: unknown): string => {
+  const candidate = slotItem as Record<string, unknown>
+  const med = (candidate?.raw ?? candidate) as Medication
+  return med.unit === 'ml'
+    ? `${med.quantity} ${t('meds.ml')} ${t('reminderDialog.available')}`
+    : `${med.quantity} ${t('meds.pills', med.quantity)} ${t('reminderDialog.available')}`
+}
 
 const form = ref({
   sicknessName: null as any,
