@@ -2,6 +2,8 @@
   <v-bottom-navigation
     grow
     color="primary"
+    bg-color="surface"
+    elevation="0"
     app
     class="bottom-nav"
   >

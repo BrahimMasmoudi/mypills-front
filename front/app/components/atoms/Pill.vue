@@ -1,197 +1,190 @@
 <template>
   <v-card
     :class="[
-      'pill-card',
+      'pill-card mypills-card',
       {
         'expired-card': medication.status === 'expired',
         'pill-card-highlighted': isHighlighted,
         'pill-card-deleting': loadingAction === 'delete',
       },
     ]"
-    elevation="2"
-    rounded="lg"
+    elevation="0"
+    rounded="xl"
     data-cy="medication-card"
     class="d-flex flex-column fill-height position-relative feature-card"
     @click="handleCardClick"
   >
-    <MoleculesPillMenu
-      :medication="medication"
-      @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
-      @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
-      @delete-pills="(med, done) => $emit('delete-pills', med, done)"
-    />
-
-    <div v-if="medication.bareCode" class="position-absolute top-0 left-0 ma-1 z-index-1">
-      <v-btn
-        icon="mdi-barcode-scan"
-        variant="text"
-        size="small"
-        :color="medication.status === 'expired' ? 'error' : 'primary'"
-        density="comfortable"
-        @click.stop="showMedicationDetails"
-      />
-    </div>
-    <div v-else-if="medication.details" class="position-absolute top-0 left-0 ma-1 z-index-1">
-      <v-btn
-        icon="mdi-information-outline"
-        variant="text"
-        size="small"
-        :color="medication.status === 'expired' ? 'error' : 'primary'"
-        density="comfortable"
-        @click.stop="showMedicationDetails"
-      />
-    </div>
-
-    <div
-      class="d-flex flex-column align-center flex-grow-1 px-2"
-      :class="$device.isMobile ? 'pt-4' : 'pt-6 pb-2'"
-    >
-      <div class="pill-image-container" :class="{'mobile-image': $device.isMobile}">
+    <div class="d-flex align-start justify-space-between px-4 pt-4 pb-2 ga-2">
+      <div class="d-flex align-start ga-3 min-w-0 flex-grow-1">
         <v-avatar
           :color="medication.status === 'expired' ? 'error' : 'primary'"
-          size="48"
-          class="elevation-1"
+          variant="tonal"
+          size="40"
+          rounded="lg"
+          class="flex-shrink-0 mt-05"
         >
-          <span class="text-h5 text-white font-weight-bold">
-            {{ medication.name.charAt(0).toUpperCase() }}
-          </span>
+          <v-icon :icon="formIcon" size="22" />
         </v-avatar>
+
+        <div class="min-w-0 flex-grow-1">
+          <div
+            v-if="!isEditing"
+            class="d-flex align-start cursor-pointer name-display rounded py-05 px-1 mx-n1"
+            @click="handleNameClick"
+          >
+            <span class="font-weight-bold text-subtitle-1 line-clamp-2 pill-name-text">
+              {{ medication.name }}
+            </span>
+            <v-icon
+              icon="mdi-pencil-outline"
+              size="14"
+              class="ml-1 mt-1 text-medium-emphasis hover-opacity-1 flex-shrink-0"
+              :class="$device.isMobile ? 'opacity-60' : 'opacity-0'"
+            />
+          </div>
+
+          <v-text-field
+            v-else
+            v-model="editedName"
+            variant="outlined"
+            density="compact"
+            hide-details
+            class="medication-name-input"
+            bg-color="surface"
+            autofocus
+            single-line
+            :loading="loadingAction === 'rename'"
+            :disabled="loadingAction === 'rename'"
+            @blur="toggleEdit"
+            @keydown.enter="toggleEdit"
+            @click.stop
+          >
+            <template #append-inner>
+              <v-icon
+                v-if="loadingAction !== 'rename'"
+                icon="mdi-check"
+                color="success"
+                size="small"
+                class="cursor-pointer"
+                @click.stop="toggleEdit"
+              />
+            </template>
+          </v-text-field>
+
+          <div
+            v-if="medication.details?.form"
+            class="text-caption text-medium-emphasis font-weight-medium mt-05 text-truncate"
+          >
+            {{ getTranslatedForm(medication.details.form) }}
+          </div>
+        </div>
       </div>
 
-      <div class="w-100 mb-1 position-relative d-flex justify-center">
-        <div
-          v-if="!isEditing"
-          class="d-flex align-center justify-center cursor-pointer name-display py-1 px-2 rounded w-100"
-          @click="handleNameClick"
-        >
-          <span
-            class="font-weight-bold text-center"
-            :class="[
-              $device.isMobile ? 'text-body-2 text-wrap' : 'text-h6 text-truncate ml-6',
-              {'line-clamp-2': $device.isMobile}
-            ]"
-          >
-            {{ medication.name }}
-          </span>
-          <v-icon
-            v-if="!$device.isMobile || showFooterMobile"
-            icon="mdi-pencil"
-            size="14"
-            class="ml-2 text-medium-emphasis opacity-0 hover-opacity-1 flex-shrink-0"
-            :class="{'opacity-100': showFooterMobile}"
+      <div class="d-flex align-center flex-shrink-0 ga-1">
+        <v-btn
+          v-if="medication.bareCode"
+          icon="mdi-barcode-scan"
+          variant="text"
+          size="small"
+          :color="medication.status === 'expired' ? 'error' : 'primary'"
+          density="comfortable"
+          :aria-label="medication.name"
+          @click.stop="showMedicationDetails"
+        />
+        <v-btn
+          v-else-if="medication.details"
+          icon="mdi-information-outline"
+          variant="text"
+          size="small"
+          :color="medication.status === 'expired' ? 'error' : 'primary'"
+          density="comfortable"
+          :aria-label="medication.name"
+          @click.stop="showMedicationDetails"
+        />
+        <div class="pill-menu-inline">
+          <MoleculesPillMenu
+            :medication="medication"
+            @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
+            @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
+            @delete-pills="(med, done) => $emit('delete-pills', med, done)"
           />
         </div>
-
-        <v-text-field
-          v-else
-          v-model="editedName"
-          variant="outlined"
-          density="compact"
-          hide-details
-          class="medication-name-input text-center"
-          bg-color="surface"
-          autofocus
-          single-line
-          :loading="loadingAction === 'rename'"
-          :disabled="loadingAction === 'rename'"
-          @blur="toggleEdit"
-          @keydown.enter="toggleEdit"
-          @click.stop
-        >
-          <template #append-inner>
-            <v-icon
-              v-if="loadingAction !== 'rename'"
-              icon="mdi-check"
-              color="success"
-              size="small"
-              class="cursor-pointer"
-              @click.stop="toggleEdit"
-            />
-          </template>
-        </v-text-field>
-      </div>
-
-      <div class="d-flex flex-wrap justify-center align-center gap-1 mb-2 w-100 px-1">
-        <v-chip
-          :color="medication.status === 'expired' ? 'error' : 'success'"
-          :variant="medication.status === 'expired' ? 'flat' : 'tonal'"
-          :size="$device.isMobile ? 'x-small' : 'small'"
-          class="font-weight-medium flex-shrink-0"
-          :class="$device.isMobile ? 'px-2' : ''"
-        >
-          <v-icon
-            start
-            icon="mdi-calendar-clock"
-            size="x-small"
-            class="me-1"
-          />
-          {{ parseDate(medication.expiryDate) }}
-        </v-chip>
-
-        <v-chip
-          :color="medication.status === 'expired' ? 'error' : 'primary'"
-          variant="tonal"
-          :size="$device.isMobile ? 'x-small' : 'small'"
-          class="font-weight-medium flex-shrink-0"
-          :class="$device.isMobile ? 'px-2' : 'ml-2'"
-        >
-          <v-icon
-            start
-            icon="mdi-package-variant"
-            size="small"
-            class="me-1"
-          />
-          {{ medication.numberOfBoxes }}
-        </v-chip>
       </div>
     </div>
 
-    <v-divider/>
+    <div class="d-flex flex-wrap align-center ga-2 px-4 pb-3 pt-1 flex-grow-1 align-content-start">
+      <v-chip
+        :color="expiryChipColor"
+        :variant="medication.status === 'expired' ? 'flat' : 'tonal'"
+        size="small"
+        rounded="pill"
+        class="font-weight-semibold tabular-nums"
+        :class="{
+          'expiry-chip-warning-light': isExpiringSoon && !isDark,
+          'expiry-chip-success-light': medication.status !== 'expired' && !isExpiringSoon && !isDark,
+        }"
+      >
+        <v-icon
+          start
+          :icon="isExpiringSoon ? 'mdi-clock-alert-outline' : 'mdi-calendar-clock'"
+          size="14"
+        />
+        Exp. {{ parseDate(medication.expiryDate) }}
+      </v-chip>
 
-    <div class="d-flex align-center justify-space-between px-2 py-2">
+      <v-chip
+        :color="medication.status === 'expired' ? 'error' : 'primary'"
+        variant="tonal"
+        size="small"
+        rounded="pill"
+        class="font-weight-semibold tabular-nums"
+      >
+        <v-icon
+          start
+          icon="mdi-package-variant-closed"
+          size="14"
+        />
+        {{ medication.numberOfBoxes }} {{ t('meds.numberOfBoxes', medication.numberOfBoxes) }}
+      </v-chip>
+    </div>
+
+    <v-divider class="border-opacity-50" />
+
+    <div class="d-flex align-center justify-space-between px-4 py-3 ga-2">
       <v-btn
         icon="mdi-minus"
         variant="tonal"
         :color="medication.status === 'expired' ? 'error' : 'primary'"
-        size="x-small"
+        size="small"
+        rounded="lg"
         data-cy="decrement-button"
+        :aria-label="`${t('meds.quantity')} -`"
         :loading="loadingAction === 'decrement'"
         :disabled="medication.quantity <= 0 || loadingAction !== null"
         @click.stop="handleDecrement"
       />
 
-      <div class="d-flex flex-column align-center mx-2">
-        <div
-          v-if="medication.details?.form"
-          class="d-inline-block text-caption text-medium-emphasis text-uppercase font-weight-bold text-center text-truncate"
-          :style="$device.isMobile ? 'max-width: 65px;' : ''"
-          :class="$device.isMobile ? 'text-xs' : ''"
-        >
-          {{ getTranslatedForm(medication.details.form) }}
-        </div>
-        <div
-          v-else
-          class="d-flex align-center text-caption text-medium-emphasis text-uppercase font-weight-bold text-center"
-          :class="$device.isMobile ? 'text-xs' : ''"
-        >
-          {{ t('meds.quantity') }}
-        </div>
+      <div class="d-flex flex-column align-center min-w-0 flex-grow-1">
         <span
-          class="font-weight-bold primary--text line-height-1 quantity-value"
+          class="font-weight-bold text-h6 line-height-1 quantity-value tabular-nums"
           :class="[
-            $device.isMobile ? 'text-subtitle-2' : 'text-subtitle-1',
+            medication.status === 'expired' ? 'text-error' : 'text-high-emphasis',
             { 'quantity-pulse': isQuantityPulsing },
           ]"
-        >{{ medication.quantity }}{{ medication.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}</span>
-
+        >{{ medication.quantity }}</span>
+        <span class="text-caption font-weight-medium text-medium-emphasis">
+          {{ quantityUnitLabel }}
+        </span>
       </div>
 
       <v-btn
         icon="mdi-plus"
-        variant="flat"
+        variant="tonal"
         :color="medication.status === 'expired' ? 'error' : 'primary'"
         data-cy="increment-button"
-        size="x-small"
+        size="small"
+        rounded="lg"
+        :aria-label="`${t('meds.quantity')} +`"
         :loading="loadingAction === 'increment'"
         :disabled="loadingAction !== null"
         @click.stop="handleIncrement"
@@ -205,10 +198,13 @@ import { VALID_FORMS, type MedicationForm, type Medication } from '~/types/medic
 import { parseDate } from '~/composables/parseDate'
 import InfoDialog from '~/components/molecules/medications/InfoDialog.vue'
 import { useI18n } from 'vue-i18n'
+import { useTheme } from 'vuetify'
 import type { ToastType } from '~/composables/openToast';
 
 const { $open, $device } = useNuxtApp()
 const { t } = useI18n()
+const theme = useTheme()
+const isDark = computed(() => theme.global.current.value.dark)
 
 const { medication, isHighlighted = false } = defineProps<{
   medication: Medication
@@ -324,14 +320,84 @@ const getTranslatedForm = (form: string) => {
   return t('meds.quantity')
 }
 
+const formIcon = computed(() => {
+  if (medication.unit === 'ml') return 'mdi-bottle-tonic-outline'
+  const form = medication.details?.form?.toLowerCase() ?? ''
+  if (form.includes('supposit')) return 'mdi-medical-bag'
+  if (form.includes('sirop') || form.includes('solution') || form.includes('suspension')) return 'mdi-bottle-tonic-outline'
+  if (form.includes('gélule') || form.includes('capsule')) return 'mdi-pill'
+  return 'mdi-pill'
+})
+
+const isExpiringSoon = computed(() => {
+  if (medication.status === 'expired') return false
+  const raw = medication.expiryDate as any
+  const expiryMs = raw?.toDate ? raw.toDate().getTime() : new Date(raw).getTime()
+  if (Number.isNaN(expiryMs)) return false
+  const daysUntilExpiry = (expiryMs - Date.now()) / (1000 * 60 * 60 * 24)
+  return daysUntilExpiry > 0 && daysUntilExpiry <= 90
+})
+
+const expiryChipColor = computed(() => {
+  if (medication.status === 'expired') return 'error'
+  if (isExpiringSoon.value) return 'warning'
+  return 'success'
+})
+
+const quantityUnitLabel = computed(() => {
+  if (medication.unit === 'ml') return t('meds.ml')
+  const form = medication.details?.form
+  if (form) {
+    const key = form.toLowerCase().split(' ')[0] as MedicationForm
+    if (VALID_FORMS.includes(key)) {
+      return t(`forms.${key}`, medication.quantity)
+    }
+  }
+  return t('meds.pills', medication.quantity)
+})
+
 
 </script>
 
 <style scoped>
 .pill-card {
-  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
   overflow: hidden;
+}
+
+.pill-name-text {
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+@media (min-width: 600px) {
+  .pill-name-text {
+    min-height: 2.6em;
+  }
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.mt-05 {
+  margin-top: 2px;
+}
+
+.py-05 {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.opacity-60 {
+  opacity: 0.6;
+}
+
+.expiry-chip-success-light {
+  color: #166534 !important;
+}
+
+.expiry-chip-warning-light {
+  color: #92400e !important;
 }
 
 .pill-card-deleting {
@@ -376,8 +442,7 @@ const getTranslatedForm = (form: string) => {
 }
 
 .pill-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-2px);
 }
 
 .expired-card {

@@ -326,7 +326,7 @@
     "clear": "Clear Sort"
   },
   "prescriptions": {
-    "empty": "You dont have any prescriptions for the moment",
+    "empty": "You don't have any prescriptions for the moment",
     "noResults": "No documents match your search",
     "subtitle": "Manage and view your scanned medical notices and prescriptions.",
     "search": "Search a document"

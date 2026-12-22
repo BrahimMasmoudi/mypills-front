@@ -10,11 +10,17 @@
     data-cy="create-medication-dialog"
     @keydown.esc="cancelAndClose"
   >
-    <v-card class="rounded-xl pa-6" elevation="24">
+    <v-card class="mypills-card rounded-xl pa-6" elevation="8">
       <!-- Header -->
       <div class="d-flex flex-column align-center text-center mb-6">
-        <v-avatar color="primary-lighten-5" size="64">
-          <v-icon icon="mdi-pill" color="primary" size="46"/>
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="56"
+          rounded="xl"
+          class="mb-3"
+        >
+          <v-icon icon="mdi-pill" size="30"/>
         </v-avatar>
         <v-card-title class="text-h5 font-weight-bold pt-0 pb-1">
           {{ t('dialogCreate.title') }}
@@ -68,12 +74,12 @@
                 @click:close="medication.name = null"
               >
                 <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-                {{ typeof item === 'object' ? item.name : item }}
+                {{ getMedSelectionLabel(item) }}
               </v-chip>
             </template>
 
             <template #item="{ props, item }">
-              <v-list-item v-bind="props" :subtitle="item.details?.form"/>
+              <v-list-item v-bind="props" :subtitle="getMedSlotItem(item)?.details?.form"/>
             </template>
 
             <template #append-inner>
@@ -131,7 +137,7 @@
               elevation="4"
               :min="new Date()"
               :max="new Date(new Date().getFullYear() + 17, 11, 31)"
-              :year="new Date().getFullYear()"
+              :year="selectedYear"
               hide-header
               rounded="lg"
               style="color: rgb(var(--v-theme-primary)) !important"
@@ -307,12 +313,12 @@
               @click:close="medication.name = null"
             >
               <v-icon icon="mdi-pill" class="mr-2" size="14"/>
-              {{ typeof item === 'object' ? item.name : item }}
+              {{ getMedSelectionLabel(item) }}
             </v-chip>
           </template>
 
           <template #item="{ props, item }">
-            <v-list-item v-bind="props" :subtitle="item.details?.form"/>
+            <v-list-item v-bind="props" :subtitle="getMedSlotItem(item)?.details?.form"/>
           </template>
 
           <template #append-inner>
@@ -370,6 +376,7 @@
             elevation="4"
             :min="new Date()"
             :max="new Date(new Date().getFullYear() + 17, 11, 31)"
+            :year="selectedYear"
             hide-header
             rounded="lg"
             style="color: rgb(var(--v-theme-primary)) !important"
@@ -507,6 +514,18 @@ const tunisianMedicationStore = useTunisianMedicationsStore()
 
 const tunisianMeds = ref<GetMedicationDetailsResponse[]>([])
 
+const getMedSlotItem = (slotItem: unknown): GetMedicationDetailsResponse | undefined => {
+  if (!slotItem || typeof slotItem !== 'object') return undefined
+  const candidate = slotItem as Record<string, unknown>
+  return (candidate.raw ?? candidate) as GetMedicationDetailsResponse
+}
+
+const getMedSelectionLabel = (slotItem: unknown): string => {
+  if (typeof slotItem === 'string') return slotItem
+  const med = getMedSlotItem(slotItem)
+  return med?.name ?? (slotItem as { title?: string })?.title ?? ''
+}
+
 const { addToast } = useQueueToast()
 
 const { close, createMedication, userUid, email, medications, selectedCountry } = defineProps<{
@@ -547,9 +566,15 @@ watch(
   }
 )
 
-const selectedYear = ref()
-const selectedMonth = ref()
+const selectedYear = ref(new Date().getFullYear())
+const selectedMonth = ref(new Date().getMonth())
 const viewMode = ref<'month' | 'months' | 'year'>('year')
+
+watch(dateMenuIsOpen, (open) => {
+  if (open) {
+    viewMode.value = 'year'
+  }
+})
 
 const updateViewMode = (mode: 'month' | 'months' | 'year') => {
   viewMode.value = mode === 'year' ? 'year' : 'months'

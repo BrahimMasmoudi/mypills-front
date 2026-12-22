@@ -6,49 +6,49 @@
     elevation="0"
     border="e"
   >
-    <v-list nav class="pa-4">
+    <v-list nav class="pa-3" aria-label="Primary navigation">
 
       <v-list-item
         to="/medications"
-        rounded="pill"
-        class="mb-2 nav-pill"
+        rounded="lg"
+        class="mb-1 nav-pill"
         active-class="active-pill"
         link
       >
         <template #prepend>
-          <v-icon icon="mdi-pill" size="20" class="ml-2 mr-n3" />
+          <v-icon icon="mdi-pill" size="20" class="ml-1 mr-n2" />
         </template>
-        <v-list-item-title class="font-weight-bold ml-4">
+        <v-list-item-title class="font-weight-semibold ml-3">
           {{ t('nav.medications') }}
         </v-list-item-title>
       </v-list-item>
 
       <v-list-item
         to="/reminders"
-        rounded="pill"
-        class="mb-2 nav-pill"
+        rounded="lg"
+        class="mb-1 nav-pill"
         active-class="active-pill"
         link
       >
         <template #prepend>
-          <v-icon icon="mdi-calendar-clock" size="20" class="ml-2 mr-n3" />
+          <v-icon icon="mdi-calendar-clock" size="20" class="ml-1 mr-n2" />
         </template>
-        <v-list-item-title class="font-weight-bold ml-4">
+        <v-list-item-title class="font-weight-semibold ml-3">
           {{ t('nav.reminders') }}
         </v-list-item-title>
       </v-list-item>
 
       <v-list-item
         to="/prescriptions"
-        rounded="pill"
-        class="mb-2 nav-pill"
+        rounded="lg"
+        class="mb-1 nav-pill"
         active-class="active-pill"
         link
       >
         <template #prepend>
-          <v-icon icon="mdi-folder-upload-outline" size="20" class="ml-2 mr-n3" />
+          <v-icon icon="mdi-folder-upload-outline" size="20" class="ml-1 mr-n2" />
         </template>
-        <v-list-item-title class="font-weight-bold ml-4">
+        <v-list-item-title class="font-weight-semibold ml-3">
           {{ t('nav.prescriptions') }}
         </v-list-item-title>
       </v-list-item>
@@ -126,19 +126,24 @@ const openSupportEmail = () => {
 <style scoped>
 /* ── Standard nav pills ── */
 .nav-pill {
-  transition: all 0.2s ease-in-out;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  transition: background-color var(--motion-duration-fast) ease, color var(--motion-duration-fast) ease;
+  color: rgba(var(--v-theme-on-surface), 0.72);
   min-height: 44px !important;
 }
 
+.nav-pill:hover {
+  background-color: rgba(var(--v-theme-primary), 0.06);
+  color: rgb(var(--v-theme-on-surface));
+}
+
 .active-pill {
-  background-color: rgb(var(--v-theme-primary)) !important;
-  color: white !important;
-  box-shadow: 0 4px 10px rgba(var(--v-theme-primary), 0.3);
+  background-color: rgba(var(--v-theme-primary), 0.12) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  font-weight: 700;
 }
 
 .active-pill :deep(.v-icon) {
-  color: white !important;
+  color: rgb(var(--v-theme-primary)) !important;
 }
 
 :deep(.v-list-item__spacer) {

@@ -1,35 +1,43 @@
 <template>
   <!-- Desktop Layout -->
   <v-dialog
-    v-if="$device.isDesktop"
+    v-if="!isMobileDialog"
     v-model="isActive"
     :persistent="isPersistent"
     :scrim="scrim"
     :width="width"
+    max-width="480"
     data-cy="validation-primary-dialog"
     content-class="elevation-0"
     @keydown.esc="cancelAndClose"
   >
-    <v-card class="rounded-xl pa-6" elevation="24">
+    <v-card class="mypills-card rounded-xl pa-6" elevation="8">
       <div class="d-flex flex-column align-center text-center">
         <!-- Icon -->
-        <v-avatar color="primary-lighten-5" size="80">
-          <v-icon icon="mdi-check-circle-outline" color="primary" size="48" />
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="64"
+          rounded="xl"
+          class="mb-4"
+        >
+          <v-icon icon="mdi-check-circle-outline" size="34" />
         </v-avatar>
 
         <!-- Dynamic Content/Message -->
-        <v-card-text class="text-body-1 text-medium-emphasis py-2 px-6">
+        <v-card-text class="text-body-1 text-medium-emphasis py-2 px-4">
           {{ message }}
         </v-card-text>
 
         <!-- Actions -->
-        <v-card-actions class="w-100 justify-center pt-6 gap-4">
+        <v-card-actions class="w-100 justify-center pt-6 ga-3">
           <v-btn
             variant="outlined"
             size="large"
-            color="grey-darken-1"
-            class="flex-grow-1 text-capitalize font-weight-bold"
-            height="48"
+            rounded="lg"
+            color="medium-emphasis"
+            class="flex-grow-1 text-none font-weight-bold"
+            height="46"
             @click="cancelAndClose"
           >
             {{ t('cancel') }}
@@ -39,8 +47,9 @@
             color="primary"
             variant="flat"
             size="large"
-            class="flex-grow-1 text-capitalize font-weight-bold"
-            height="48"
+            rounded="lg"
+            class="flex-grow-1 text-none font-weight-bold"
+            height="46"
             data-cy="confirm-validation-button"
             :loading="loading"
             @click="onConfirmClick"
@@ -63,36 +72,43 @@
     class="align-end ma-0"
     @keydown.esc="cancelAndClose"
   >
-    <v-card class="rounded-t-xl pa-5 pb-8" elevation="0">
+    <v-card class="mypills-card rounded-t-xl pa-5 pb-8" elevation="8">
       <div class="d-flex flex-column align-center text-center">
         <!-- Drag Handle Indicator -->
         <v-sheet
-          color="grey-lighten-2"
+          color="surface-variant"
           height="4"
           width="40"
-          class="rounded-pill mb-6"
+          class="rounded-pill mb-5"
         />
 
-        <v-avatar color="primary-lighten-5" size="72" class="mb-4">
-          <v-icon icon="mdi-check-circle-outline" color="primary" size="40" />
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="60"
+          rounded="xl"
+          class="mb-4"
+        >
+          <v-icon icon="mdi-check-circle-outline" size="32" />
         </v-avatar>
 
-        <h3 class="text-h6 font-weight-bold mb-2">
+        <h3 v-if="title" class="text-h6 font-weight-bold mb-2">
           {{ title }}
         </h3>
 
-        <p class="text-body-2 text-medium-emphasis px-4 mb-6">
+        <p class="text-body-2 text-medium-emphasis px-2 mb-6">
           {{ message }}
         </p>
 
-        <div class="d-flex flex-column w-100 gap-3">
+        <div class="d-flex flex-column w-100 ga-2">
           <v-btn
             block
             color="primary"
             variant="flat"
-            size="x-large"
+            size="large"
+            height="48"
             data-cy="confirm-validation-button"
-            class="text-capitalize font-weight-bold rounded-lg"
+            class="text-none font-weight-bold rounded-lg"
             :loading="loading"
             @click="onConfirmClick"
           >
@@ -103,8 +119,9 @@
             block
             variant="text"
             size="large"
-            color="grey-darken-1"
-            class="text-capitalize font-weight-bold mt-2"
+            height="44"
+            color="medium-emphasis"
+            class="text-none font-weight-bold rounded-lg"
             @click="cancelAndClose"
           >
             {{ t('cancel') }}
@@ -117,16 +134,20 @@
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 import type { ToastType } from '~/composables/openToast';
 
 const { t } = useI18n()
+const { smAndDown } = useDisplay()
+const { $device } = useNuxtApp()
+const isMobileDialog = computed(() => smAndDown.value || $device.isMobile)
 const isActive = ref(true)
 const loading = ref(false)
-const { close, width = 550 } = defineProps<{
+const { close, width = 480, title = '' } = defineProps<{
   close: (toastType: ToastType) => void
   isPersistent: boolean
   scrim: boolean
-  title: string
+  title?: string
   message: string
   width?: number
 }>()
@@ -137,10 +158,4 @@ const cancelAndClose = () => close('canceled')
 </script>
 
 <style scoped>
-.gap-4 {
-  gap: 16px;
-}
-.gap-3 {
-  gap: 12px;
-}
 </style>

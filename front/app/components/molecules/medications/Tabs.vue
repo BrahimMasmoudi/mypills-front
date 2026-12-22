@@ -1,59 +1,74 @@
 <template>
   <div class="d-flex flex-column h-100">
-    <v-sheet class="w-100 flex-shrink-0" min-height="60">
+    <v-sheet color="transparent" class="w-100 flex-shrink-0" min-height="56">
       <v-tabs
         v-model="modelValue"
-        align-tabs="center"
+        align-tabs="start"
+        show-arrows
         class="mt-2 w-100"
         hide-slider
-        height="48"
+        height="44"
         :selected-class="modelValue === 'valid' ? 'bg-green-lighten' : (modelValue === 'expired' ? 'bg-error' : 'bg-primary')"
       >
         <v-tab
           value="all"
-          class="text-capitalize font-weight-bold text-subtitle-1 rounded-pill text-primary"
-          :class="{'bg-primary-lighten': modelValue === 'all'}"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          :class="modelValue === 'all' ? 'bg-primary-lighten text-primary' : 'text-medium-emphasis'"
           color="primary"
           variant="text"
         >
-          <template v-if="!$device.isMobile" #prepend>
-            <v-icon icon="mdi-earth" color="primary"/>
+          <template v-if="!isMobileViewport" #prepend>
+            <v-icon icon="mdi-earth" :color="modelValue === 'all' ? 'primary' : undefined"/>
           </template>
-          {{ $device.isMobile ? t('meds.all') : t('meds.all_long') }}
-          <v-badge :content="allMedication.length" color="primary" inline/>
+          {{ isMobileViewport ? t('meds.all') : t('meds.all_long') }}
+          <v-badge
+            :content="allMedication.length"
+            :color="modelValue === 'all' ? 'primary' : 'grey'"
+            inline
+          />
         </v-tab>
 
         <v-tab
           value="valid"
-          class="text-capitalize font-weight-bold text-subtitle-1 rounded-pill text-green"
-          :class="{'bg-green-lighten': modelValue === 'valid'}"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          :class="modelValue === 'valid' ? 'bg-green-lighten text-green' : 'text-medium-emphasis'"
           color="green"
           variant="text"
         >
-          <template v-if="!$device.isMobile" #prepend>
+          <template v-if="!isMobileViewport" #prepend>
             <nuxt-icon name="validate-edit-action"/>
           </template>
-          {{ $device.isMobile ? t('meds.valid') : t('meds.valid_long') }}
-          <v-badge :content="validMedication.length" color="green" inline/>
+          {{ isMobileViewport ? t('meds.valid') : t('meds.valid_long') }}
+          <v-badge
+            :content="validMedication.length"
+            :color="modelValue === 'valid' ? 'green' : 'grey'"
+            inline
+          />
         </v-tab>
 
         <v-tab
           value="expired"
-          class="text-capitalize font-weight-bold text-subtitle-1 rounded-pill text-error"
-          :class="{'bg-error-lighten': modelValue === 'expired'}"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          :class="[
+            modelValue === 'expired' ? 'bg-error-lighten text-error' : (expiredMedication.length > 0 ? 'text-error' : 'text-medium-emphasis')
+          ]"
           color="error"
           variant="text"
         >
-          <template v-if="!$device.isMobile" #prepend>
+          <template v-if="!isMobileViewport" #prepend>
             <nuxt-icon name="error-warning"/>
           </template>
-          {{ $device.isMobile ? t('meds.expired') : t('meds.expired_long') }}
-          <v-badge :content="expiredMedication.length" color="error" inline/>
+          {{ isMobileViewport ? t('meds.expired') : t('meds.expired_long') }}
+          <v-badge
+            :content="expiredMedication.length"
+            :color="modelValue === 'expired' || expiredMedication.length > 0 ? 'error' : 'grey'"
+            inline
+          />
         </v-tab>
       </v-tabs>
     </v-sheet>
 
-    <v-sheet class="flex-grow-1 overflow-hidden position-relative rounded-lg">
+    <v-sheet color="transparent" class="flex-grow-1 overflow-hidden position-relative rounded-lg">
       <v-window v-model="modelValue" class="h-100">
         <v-window-item
           v-for="tabType in ['all', 'valid', 'expired']"
@@ -62,7 +77,7 @@
           class="h-100"
         >
           <div
-            :class="['h-100 px-1 pt-2', viewType === 'grid' ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden']"
+            :class="['h-100 pt-2', viewType === 'grid' ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden']"
           >
             <template v-if="getMedicationList(tabType).length > 0">
               <MoleculesPills
@@ -76,7 +91,7 @@
                 @update-medication-name="(med, name, done) => $emit('update-medication-name', med, name, done)"
               />
               <MoleculesMedicationsTable
-                v-else-if="viewType === 'table' && !$device.isMobile"
+                v-else-if="viewType === 'table' && !isMobileViewport"
                 :medications="getMedicationList(tabType)"
                 @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
                 @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
@@ -107,11 +122,14 @@
 <script setup lang="ts">
 import type { Medication } from '~/types/medication';
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 import MoleculesPills from '~/components/molecules/Pills.vue';
 import { useAsset } from '#imports';
 
 const { t } = useI18n()
+const { smAndDown } = useDisplay()
 const { $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 const colorMode = useColorMode()
 
 const modelValue = defineModel<string>()

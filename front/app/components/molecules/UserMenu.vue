@@ -8,32 +8,42 @@
     @after-leave="onUserMenuAfterLeave"
   >
     <template #activator="{ props }">
-      <div class="user-menu-activator" v-bind="props">
-        <div class="avatar-wrapper shadow-premium">
-          <v-avatar size="40" class="main-avatar">
+      <button
+        type="button"
+        class="user-menu-activator border-0 bg-transparent pa-0"
+        aria-label="User menu"
+        v-bind="props"
+      >
+        <div class="avatar-wrapper">
+          <v-avatar size="38" class="main-avatar">
             <v-img v-if="userStore.user?.photoURL" :src="userStore.user.photoURL" cover/>
             <v-icon
               v-else
               icon="mdi-account"
-              size="28"
+              size="24"
               color="white"
             />
           </v-avatar>
           <div class="menu-arrow-badge">
-            <v-icon icon="mdi-chevron-down" size="14" />
+            <v-icon icon="mdi-chevron-down" size="12" />
           </div>
         </div>
-      </div>
+      </button>
     </template>
 
-    <v-card min-width="300" class="user-menu-card overflow-hidden">
-      <!-- Gradient Header -->
-      <div class="user-header pa-5 d-flex align-center">
+    <v-card
+      min-width="290"
+      rounded="xl"
+      elevation="4"
+      class="mypills-card user-menu-card overflow-hidden"
+    >
+      <!-- User Header -->
+      <div class="user-header pa-4 d-flex align-center">
         <div class="d-flex flex-column overflow-hidden">
-          <span class="text-h6 font-weight-bold text-truncate text-capitalize mb-n1">
+          <span class="text-subtitle-1 font-weight-bold text-white text-truncate text-capitalize">
             {{ userStore.user?.displayName || t('user-menu.guest') }}
           </span>
-          <span class="text-truncate">
+          <span class="text-caption text-white-opac text-truncate">
             {{ userStore.user?.email }}
           </span>
         </div>
@@ -305,9 +315,9 @@ const openCountryDialog = async () => {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-/* User Header Gradient */
+/* User Header */
 .user-header {
-  background: linear-gradient(135deg, var(--v-primary-base) 0%, #6366f1 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, #4f46e5 100%);
   position: relative;
 }
 
@@ -318,7 +328,14 @@ const openCountryDialog = async () => {
 /* Avatar Enhancements */
 .user-menu-activator {
   cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 50%;
+  outline: none;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.user-menu-activator:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
 }
 
 .user-menu-activator:hover {

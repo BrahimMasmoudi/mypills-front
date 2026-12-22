@@ -1,5 +1,5 @@
 <template>
-  <div class="position-absolute top-0 right-0 ma-1 z-index-1">
+  <div class="d-inline-flex align-center">
     <v-menu location="bottom end">
       <template #activator="{ props }">
         <v-btn
@@ -10,6 +10,7 @@
           size="small"
           density="comfortable"
           data-cy="pill-menu-button"
+          :aria-label="t('meds.menu', 'Options')"
           :loading="loadingAction !== null"
           @click.stop
         />
