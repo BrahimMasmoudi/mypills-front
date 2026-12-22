@@ -1,21 +1,40 @@
 <template>
   <v-btn
+    ref="themeBtnRef"
     :ripple="false"
     class="change-mode-btn"
     icon
     :color="colorMode.value === 'dark' ? 'amber' : 'black'"
     variant="text"
-    @click="toggleColorMode"
+    @click="toggleColorMode($event)"
   >
     <v-icon>{{ colorMode.value === 'dark' ? 'mdi-weather-night' : 'mdi-white-balance-sunny' }}</v-icon>
   </v-btn>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { runThemeCircularReveal } from '~/utils/motion'
+
 const theme = useVTheme()
 const colorMode = useColorMode()
-const toggleColorMode = () => {
-  colorMode.preference = colorMode.value === 'light' ? 'dark' : 'light'
+const reducedMotion = usePreferredReducedMotion()
+const themeBtnRef = ref<ComponentPublicInstance | null>(null)
+
+const toggleColorMode = async (event?: MouseEvent) => {
+  const nextMode = colorMode.value === 'light' ? 'dark' : 'light'
+  const btnEl = (themeBtnRef.value?.$el as HTMLElement | undefined) ?? null
+
+  await runThemeCircularReveal(
+    event,
+    btnEl,
+    reducedMotion.value === 'reduce',
+    async () => {
+      colorMode.preference = nextMode
+      theme.change(nextMode)
+      await nextTick()
+    },
+  )
 }
 
 watch(() => colorMode.value, (val) => {

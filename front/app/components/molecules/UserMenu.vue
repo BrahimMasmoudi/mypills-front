@@ -44,7 +44,7 @@
         <v-list-item
           class="menu-item-premium mb-2"
           :ripple="{ class: 'text-primary' }"
-          @click="toggleColorMode"
+          @click="toggleColorMode($event)"
         >
           <template #prepend>
             <div class="icon-container mr-3" :class="colorMode.value === 'dark' ? 'icon-amber' : 'icon-blue'">
@@ -177,11 +177,13 @@ import { useTheme } from 'vuetify'
 import { useCountryStore } from '~/store/country';
 import CountryDialog from '~/components/molecules/CountryDialog.vue';
 import { useLanguageStore } from '~/store/language';
+import { runThemeCircularReveal } from '~/utils/motion';
 
 const userStore = useUserStore()
 const { t, locale } = useI18n()
 const theme = useTheme()
 const colorMode = useColorMode()
+const reducedMotion = usePreferredReducedMotion()
 const { $open } = useNuxtApp()
 const { confirmFrance, clearCountry } = useCountryStore()
 
@@ -193,8 +195,20 @@ const handleSignOut = async () => {
   navigateTo('/login')
 }
 
-const toggleColorMode = () => {
-  colorMode.preference = colorMode.value === 'light' ? 'dark' : 'light'
+const toggleColorMode = async (event?: MouseEvent) => {
+  const nextMode = colorMode.value === 'light' ? 'dark' : 'light'
+  const targetEl = (event?.currentTarget as HTMLElement | null) ?? null
+
+  await runThemeCircularReveal(
+    event,
+    targetEl,
+    reducedMotion.value === 'reduce',
+    async () => {
+      colorMode.preference = nextMode
+      theme.change(nextMode)
+      await nextTick()
+    },
+  )
 }
 
 const openSupportEmail = () => {

@@ -29,6 +29,12 @@ html[data-vt="theme"]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+html.vt-freeze-transitions *,
+html.vt-freeze-transitions *::before,
+html.vt-freeze-transitions *::after {
+  transition: none !important;
+}
+
 html[data-vt="locale"]::view-transition-old(root),
 html[data-vt="locale"]::view-transition-new(root) {
   animation-duration: var(--motion-duration-fast);

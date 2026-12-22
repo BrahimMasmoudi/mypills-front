@@ -130,3 +130,44 @@ export const runScopedViewTransition = async (
     }
   }
 }
+
+/**
+ * Runs a circular View Transition reveal expanding from the pointer click point
+ * (or target element center for keyboard activations).
+ */
+export const runThemeCircularReveal = async (
+  event: MouseEvent | undefined,
+  element: HTMLElement | null,
+  reducedMotion: boolean,
+  applyTheme: () => Promise<void> | void,
+): Promise<void> => {
+  const { x, y, maxRadius } = computeRevealCircle(event, element)
+
+  await runScopedViewTransition(
+    'theme',
+    reducedMotion,
+    async () => {
+      document.documentElement.classList.add('vt-freeze-transitions')
+      await applyTheme()
+      // Force style flush so Vuetify/colorMode surfaces are fully painted before snapshot
+      void document.documentElement.offsetHeight
+    },
+    () => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: readCssDurationMs('--motion-duration-reveal', 480),
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    },
+  ).finally(() => {
+    document.documentElement.classList.remove('vt-freeze-transitions')
+  })
+}
