@@ -12,7 +12,7 @@ describe('Medication Barcode Lookup Fallback', () => {
             },
         }).as('getMedicationDetails')
 
-        cy.get('[data-cy="fab-button"]', { timeout: 15000 }).should('be.visible').click()
+        cy.get('[data-cy="fab-button"] .v-fab__container > .v-btn', { timeout: 15000 }).should('be.visible').click()
         cy.get('[data-cy="add-medication-button"]').click()
 
         cy.window().then((win) => {

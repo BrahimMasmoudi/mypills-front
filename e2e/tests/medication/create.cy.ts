@@ -1,7 +1,7 @@
 describe('Medication Management', () => {
     it('should create a new medication successfully', () => {
         cy.visit('/medications')
-        cy.get('[data-cy="fab-button"]', { timeout: 15000 }).should('be.visible').click()
+        cy.get('[data-cy="fab-button"] .v-fab__container > .v-btn', { timeout: 15000 }).should('be.visible').click()
         cy.get('[data-cy="add-medication-button"]').click()
 
         cy.get('[data-cy="medication-name-input"] input:not([type="hidden"])').type('Doliprane 1000mg{enter}')
