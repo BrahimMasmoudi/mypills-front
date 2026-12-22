@@ -1,15 +1,15 @@
 <template>
   <v-app>
     <!-- Desktop View -->
-    <TemplatesLoginDesktop 
-      v-if="$device.isDesktop" 
+    <TemplatesLoginDesktop
+      v-if="!isMobileViewport"
       :is-loading="isLoading"
       @login="login"
     />
 
     <!-- Mobile View -->
-    <TemplatesLoginMobile 
-      v-else 
+    <TemplatesLoginMobile
+      v-else
       :is-loading="isLoading"
       @login="login"
     />
@@ -37,10 +37,13 @@
 <script lang="ts" setup>
 import { useUserStore } from '~/store/userStore'
 import { useI18n } from 'vue-i18n'
-
+import { useDisplay } from 'vuetify'
 
 const userStore = useUserStore()
 const { t } = useI18n()
+const { smAndDown } = useDisplay()
+const { $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 
 definePageMeta({
   layout: false,

@@ -1,286 +1,249 @@
 <template>
-  <div class="d-flex h-screen w-screen overflow-hidden position-relative transition-all" :class="isDark ? 'bg-surface' : 'bg-soft-gradient'">
-    
-    <!-- Gradient Overlay for Dark Mode Texture -->
-    <div v-if="isDark" class="dark-gradient-overlay"/>
-
-    <v-container fluid class="fill-height pa-0 position-relative z-10">
-      <v-row no-gutters class="fill-height">
-        
-        <!-- LEFT SIDE: Branding & Onboarding (Desktop) -->
-        <v-col
-          cols="12"
-          md="6"
-          lg="7"
-          class="d-none d-md-flex align-center justify-center pa-12"
-        >
-          <div class="d-flex flex-column max-width-600 w-100">
-            
-            <!-- App Logo & Name -->
-            <div class="d-flex align-center gap-4 mb-2 animate-fade-down" style="animation-delay: 0.1s">
-              <div class="logo-box elevation-3" :class="isDark ? 'bg-surface-light' : 'bg-white text-primary'">
-                <nuxt-icon filled name="application-icon" class="logo-icon"/>
-              </div>
-              <!-- Text color adapts to background: white on gradient, on-surface on dark -->
-              <h1 class="text-h3 font-weight-black tracking-tight text-shadow-sm" :class="isDark ? 'text-on-surface' : 'text-white'">MyPills</h1>
+  <div class="login-desktop-shell d-flex min-h-screen w-100 overflow-hidden position-relative">
+    <v-row no-gutters class="flex-grow-1">
+      <!-- LEFT SIDE: Brand & Value Proposition -->
+      <v-col
+        cols="12"
+        md="6"
+        lg="7"
+        class="d-none d-md-flex align-center justify-center pa-10 pa-lg-14 brand-panel position-relative overflow-hidden"
+      >
+        <div class="brand-panel-glow" aria-hidden="true" />
+        <div class="d-flex flex-column max-width-560 w-100 position-relative z-10">
+          <!-- App Logo & Name -->
+          <div class="d-flex align-center ga-4 mb-4">
+            <div class="logo-box bg-white elevation-2">
+              <nuxt-icon filled name="application-icon" class="logo-icon" />
             </div>
-
-            <h2 class="text-h4 font-weight-regular mb-10 opacity-90 animate-fade-down" :class="isDark ? 'text-medium-emphasis' : 'text-white'" style="animation-delay: 0.2s">
-              {{ t('landing.catchphrase') }}
-            </h2>
-
-            <!-- Feature Highlights List -->
-            <div class="feature-list d-flex flex-column gap-4">
-              
-              <div
-                class="feature-item d-flex align-center gap-4 pa-4 rounded-xl backdrop-blur animate-slide-right" 
-                :class="isDark ? 'bg-surface-light border-subtle' : 'bg-white-10'"
-                style="animation-delay: 0.3s"
-              >
-                <div class="icon-circle" :class="isDark ? 'bg-surface text-blue' : 'bg-white text-blue'">
-                  <v-icon icon="mdi-package-variant-closed" size="24" />
-                </div>
-                <div>
-                  <h3 class="text-subtitle-1 font-weight-bold" :class="isDark ? 'text-high-emphasis' : 'text-white'">{{ t('landing.features.track.title') }}</h3>
-                  <p class="text-body-2 opacity-80 mb-0" :class="isDark ? 'text-medium-emphasis' : 'text-white'">{{ t('landing.features.track.desc') }}</p>
-                </div>
-              </div>
-
-              <div
-                class="feature-item d-flex align-center gap-4 pa-4 rounded-xl backdrop-blur animate-slide-right"
-                :class="isDark ? 'bg-surface-light border-subtle' : 'bg-white-10'"
-                style="animation-delay: 0.4s"
-              >
-                <div class="icon-circle" :class="isDark ? 'bg-surface text-purple' : 'bg-white text-purple'">
-                  <v-icon icon="mdi-bell-ring-outline" size="24" />
-                </div>
-                <div>
-                  <h3 class="text-subtitle-1 font-weight-bold" :class="isDark ? 'text-high-emphasis' : 'text-white'">{{ t('landing.features.reminders.title') }}</h3>
-                  <p class="text-body-2 opacity-80 mb-0" :class="isDark ? 'text-medium-emphasis' : 'text-white'">{{ t('landing.features.reminders.desc') }}</p>
-                </div>
-              </div>
-
-              <div
-                class="feature-item d-flex align-center gap-4 pa-4 rounded-xl backdrop-blur animate-slide-right"
-                :class="isDark ? 'bg-surface-light border-subtle' : 'bg-white-10'"
-                style="animation-delay: 0.5s"
-              >
-                <div class="icon-circle" :class="isDark ? 'bg-surface text-green' : 'bg-white text-green'">
-                  <v-icon icon="mdi-barcode-scan" size="24" />
-                </div>
-                <div>
-                  <h3 class="text-subtitle-1 font-weight-bold" :class="isDark ? 'text-high-emphasis' : 'text-white'">{{ t('landing.features.scan.title') }}</h3>
-                  <p class="text-body-2 opacity-80 mb-0" :class="isDark ? 'text-medium-emphasis' : 'text-white'">{{ t('landing.features.scan.desc') }}</p>
-                </div>
-              </div>
-
-              <div
-                class="feature-item d-flex align-center gap-4 pa-4 rounded-xl backdrop-blur animate-slide-right"
-                :class="isDark ? 'bg-surface-light border-subtle' : 'bg-white-10'"
-                style="animation-delay: 0.6s"
-              >
-                <div class="icon-circle" :class="isDark ? 'bg-surface text-orange' : 'bg-white text-orange'">
-                  <v-icon icon="mdi-shield-lock-outline" size="24" />
-                </div>
-                <div>
-                  <h3 class="text-subtitle-1 font-weight-bold" :class="isDark ? 'text-high-emphasis' : 'text-white'">{{ t('landing.features.prescriptions.title') }}</h3>
-                  <p class="text-body-2 opacity-80 mb-0" :class="isDark ? 'text-medium-emphasis' : 'text-white'">{{ t('landing.features.prescriptions.desc') }}</p>
-                </div>
-              </div>
-
-            </div>
+            <h1 class="text-h3 font-weight-black tracking-tight text-white">
+              MyPills
+            </h1>
           </div>
-        </v-col>
 
-        <!-- RIGHT SIDE: Login Card -->
-        <v-col
-          cols="12"
-          md="6"
-          lg="5"
-          class="d-flex align-center justify-center"
-        >
-          <v-card class="login-card w-100 max-width-450 rounded-xxl elevation-16 pa-8 pa-md-10 position-relative overflow-visible animate-zoom-in" :color="isDark ? 'surface' : 'white'">
-            
-            <!-- Absolute Theme Controls -->
-            <div class="position-absolute top-0 right-0 pa-2 pr-6 d-flex gap-2">
-              <MoleculesThemeSwitcher variant="text"/>
-              <MoleculesLanguageMenu variant="text"/>
-            </div>
+          <h2 class="text-h5 font-weight-medium mb-10 text-white brand-catchphrase">
+            {{ t('landing.catchphrase') }}
+          </h2>
 
-            <!-- Login Content -->
-            <div class="text-center mt-8">
-              <div class="mb-4">
-                <h2 class="text-h4 font-weight-black mb-2 text-high-emphasis">{{ t('login.welcome') }}</h2>
-                <p class="text-body-1 text-medium-emphasis">
-                  {{ t('login.subtitle') }}
+          <!-- Feature Highlights List -->
+          <div class="d-flex flex-column ga-3">
+            <div
+              v-for="feature in features"
+              :key="feature.title"
+              class="feature-item d-flex align-center ga-4 pa-4 rounded-xl"
+            >
+              <div class="icon-circle bg-white text-primary">
+                <v-icon :icon="feature.icon" size="22" />
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-subtitle-1 font-weight-bold text-white">
+                  {{ feature.title }}
+                </h3>
+                <p class="text-body-2 text-white-muted mb-0">
+                  {{ feature.desc }}
                 </p>
               </div>
-
-              <v-btn
-                height="56"
-                block
-                color="primary"
-                class="google-btn mb-6 font-weight-bold text-body-1 rounded-lg"
-                :loading="isLoading"
-                variant="outlined"
-                elevation="0"
-                @click.prevent="emit('login')"
-              >
-                <template #prepend>
-                  <div class="mr-3 d-flex">
-                    <nuxt-icon filled name="google" class="google-icon"/>
-                  </div>
-                </template>
-                {{ t('login.google') }}
-              </v-btn>
-              <div class="d-flex justify-center gap-2 mt-4">
-                <v-chip
-                  size="x-small"
-                  variant="tonal"
-                  color="success"
-                  class="font-weight-medium"
-                >
-                  <v-icon start icon="mdi-lock" size="12"/> {{ t('login.badges.encrypted') }}
-                </v-chip>
-                <v-chip
-                  size="x-small"
-                  variant="tonal"
-                  color="primary"
-                  class="font-weight-medium"
-                >
-                  <v-icon start icon="mdi-cloud-check" size="12"/> {{ t('login.badges.cloud') }}
-                </v-chip>
-              </div>
-
-              <div class="d-flex align-center justify-center gap-2 pa-3 rounded-lg text-caption text-medium-emphasis">
-                {{ t('login.privacy') }}
-              </div>
             </div>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
+          </div>
+        </div>
+      </v-col>
+
+      <!-- RIGHT SIDE: Login Card -->
+      <v-col
+        cols="12"
+        md="6"
+        lg="5"
+        class="d-flex align-center justify-center pa-6 pa-sm-10 login-canvas"
+      >
+        <v-card
+          class="mypills-card w-100 max-width-420 rounded-xl pa-8 position-relative"
+          elevation="0"
+        >
+          <!-- Theme & Language Controls -->
+          <div class="position-absolute top-0 right-0 pa-3 d-flex ga-1">
+            <MoleculesThemeSwitcher variant="text" />
+            <MoleculesLanguageMenu variant="text" />
+          </div>
+
+          <!-- Login Content -->
+          <div class="text-center mt-8">
+            <div class="mb-6">
+              <h2 class="text-h4 font-weight-bold mb-2 text-high-emphasis">
+                {{ t('login.welcome') }}
+              </h2>
+              <p class="text-body-2 text-medium-emphasis mb-0">
+                {{ t('login.subtitle') }}
+              </p>
+            </div>
+
+            <v-btn
+              height="52"
+              block
+              color="primary"
+              class="google-btn mb-5 font-weight-bold text-body-1 rounded-lg text-none"
+              :loading="isLoading"
+              variant="outlined"
+              elevation="0"
+              data-cy="google-login-button"
+              @click.prevent="emit('login')"
+            >
+              <template #prepend>
+                <div class="mr-2 d-flex">
+                  <nuxt-icon filled name="google" class="google-icon" />
+                </div>
+              </template>
+              {{ t('login.google') }}
+            </v-btn>
+
+            <div class="d-flex justify-center flex-wrap ga-2 mb-4">
+              <v-chip
+                size="small"
+                variant="tonal"
+                color="success"
+                rounded="pill"
+                class="font-weight-medium"
+              >
+                <v-icon start icon="mdi-lock-outline" size="14" />
+                {{ t('login.badges.encrypted') }}
+              </v-chip>
+              <v-chip
+                size="small"
+                variant="tonal"
+                color="primary"
+                rounded="pill"
+                class="font-weight-medium"
+              >
+                <v-icon start icon="mdi-cloud-check-outline" size="14" />
+                {{ t('login.badges.cloud') }}
+              </v-chip>
+            </div>
+
+            <p class="text-caption text-medium-emphasis mb-0 px-2">
+              {{ t('login.privacy') }}
+            </p>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
-import { useTheme } from 'vuetify'
 import MoleculesLanguageMenu from '~/components/molecules/LanguageMenu.vue'
 import MoleculesThemeSwitcher from '~/components/molecules/ThemeSwitcher.vue'
 
 const { t } = useI18n()
-const theme = useTheme()
-const isDark = computed(() => theme.global.current.value.dark)
 
 defineProps<{
   isLoading: boolean
 }>()
 
 const emit = defineEmits(['login'])
+
+const features = computed(() => [
+  {
+    title: t('landing.features.track.title'),
+    desc: t('landing.features.track.desc'),
+    icon: 'mdi-package-variant-closed',
+  },
+  {
+    title: t('landing.features.reminders.title'),
+    desc: t('landing.features.reminders.desc'),
+    icon: 'mdi-bell-ring-outline',
+  },
+  {
+    title: t('landing.features.scan.title'),
+    desc: t('landing.features.scan.desc'),
+    icon: 'mdi-barcode-scan',
+  },
+  {
+    title: t('landing.features.prescriptions.title'),
+    desc: t('landing.features.prescriptions.desc'),
+    icon: 'mdi-shield-lock-outline',
+  },
+])
 </script>
 
 <style scoped>
-/* UTILS */
-.h-screen { height: 100vh; }
-.w-screen { width: 100vw; }
-.z-10 { z-index: 10; }
-.gap-2 { gap: 8px; }
-.gap-4 { gap: 16px; }
-.max-width-600 { max-width: 600px; }
-.max-width-450 { max-width: 450px; }
-.tracking-tight { letter-spacing: -0.03em; }
-.rounded-xxl { border-radius: 32px !important; }
-
-/* THEME: Soft Gradient Background (Light Mode) */
-.bg-soft-gradient {
-  background: linear-gradient(135deg, #4F46E5 0%, #06b6d4 50%, #8b5cf6 100%);
+.min-h-screen {
+  min-height: 100dvh;
 }
 
-.dark-gradient-overlay {
+.z-10 {
+  z-index: 10;
+}
+
+.max-width-560 {
+  max-width: 560px;
+}
+
+.max-width-420 {
+  max-width: 420px;
+}
+
+.tracking-tight {
+  letter-spacing: -0.03em;
+}
+
+.login-canvas {
+  background-color: var(--bg-surface);
+}
+
+.brand-panel {
+  background: linear-gradient(155deg, #27348b 0%, #3643ba 55%, #4338ca 100%);
+}
+
+.brand-panel-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 20% 30%, rgba(79, 70, 229, 0.15) 0%, transparent 60%),
-              radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.15) 0%, transparent 60%);
-  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 48%),
+    radial-gradient(circle at 82% 82%, rgba(13, 148, 136, 0.22) 0%, transparent 52%);
+  pointer-events: none;
 }
 
-/* LOGO */
+.brand-catchphrase {
+  opacity: 0.92;
+  line-height: 1.35;
+}
+
+.text-white-muted {
+  color: rgba(255, 255, 255, 0.82);
+}
+
 .logo-box {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.logo-icon :deep(svg) { width: 40px; height: 40px; }
-
-/* FEATURE LIST */
-.bg-white-10 { background-color: rgba(255, 255, 255, 0.15); }
-.backdrop-blur { backdrop-filter: blur(10px); }
-
-.feature-item {
-  border: 1px solid transparent; /* default */
-  transition: transform 0.2s ease;
-}
-.feature-item.border-subtle {
-  border: 1px solid rgba(var(--v-border-color), 0.15);
-}
-
-.feature-item:hover {
-  transform: translateX(10px);
-}
-/* Enhanced hover for light mode */
-.bg-soft-gradient .feature-item:hover {
-  background-color: rgba(255, 255, 255, 0.25);
-}
-/* Enhanced hover for dark mode */
-.bg-surface .feature-item:hover {
-  background-color: rgba(var(--v-theme-on-surface), 0.05);
-}
-
-.icon-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-/* LOGIN CARD */
-.login-card {
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+.logo-icon :deep(svg) {
+  width: 34px;
+  height: 34px;
 }
 
-.google-btn {
-  transition: all 0.2s;
-}
-.google-btn:hover {
-  transform: translateY(-2px);
-}
-.google-icon :deep(svg) { width: 24px; height: 24px; }
-
-/* ENTRANCE ANIMATIONS */
-@keyframes fadeDown {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes slideRight {
-  from { opacity: 0; transform: translateX(-30px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes zoomIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+.feature-item {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
 }
 
-.animate-fade-down { animation: fadeDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
-.animate-slide-right { animation: slideRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
-.animate-zoom-in { animation: zoomIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+.icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-.text-shadow-sm { text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-.transition-all { transition: all 0.3s ease; }
+.google-icon :deep(svg) {
+  width: 22px;
+  height: 22px;
+}
 </style>
