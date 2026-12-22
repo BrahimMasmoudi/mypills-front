@@ -1,9 +1,11 @@
 <template>
   <v-menu
+    v-model="userMenuOpen"
     location="bottom end"
     transition="slide-y-transition"
     :offset="12"
     content-class="user-menu-popover"
+    @after-leave="onUserMenuAfterLeave"
   >
     <template #activator="{ props }">
       <div class="user-menu-activator" v-bind="props">
@@ -64,7 +66,12 @@
         </v-list-item>
 
         <!-- Language Switcher -->
-        <v-menu location="start top" transition="scale-transition" :offset="12">
+        <v-menu
+          v-model="langMenuOpen"
+          location="start top"
+          transition="scale-transition"
+          :offset="12"
+        >
           <template #activator="{ props }">
             <v-list-item
               v-bind="props"
@@ -177,7 +184,7 @@ import { useTheme } from 'vuetify'
 import { useCountryStore } from '~/store/country';
 import CountryDialog from '~/components/molecules/CountryDialog.vue';
 import { useLanguageStore } from '~/store/language';
-import { runThemeCircularReveal } from '~/utils/motion';
+import { runScopedViewTransition, runThemeCircularReveal } from '~/utils/motion';
 
 const userStore = useUserStore()
 const { t, locale } = useI18n()
@@ -228,9 +235,42 @@ const languages = [
   { code: 'fr', name: 'Français' }
 ]
 
-const switchLocale = (newLocale: string) => {
-  locale.value = newLocale
-  langStore.switchLocale(newLocale)
+const userMenuOpen = ref(false)
+const langMenuOpen = ref(false)
+let resolveUserMenuClose: (() => void) | null = null
+
+const onUserMenuAfterLeave = () => {
+  resolveUserMenuClose?.()
+  resolveUserMenuClose = null
+}
+
+const waitForMenusClose = () => {
+  langMenuOpen.value = false
+  if (!userMenuOpen.value) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    resolveUserMenuClose = resolve
+    userMenuOpen.value = false
+  })
+}
+
+const switchLocale = async (newLocale: string) => {
+  if (newLocale === locale.value) {
+    langMenuOpen.value = false
+    userMenuOpen.value = false
+    return
+  }
+
+  await waitForMenusClose()
+
+  await runScopedViewTransition(
+    'locale',
+    reducedMotion.value === 'reduce',
+    async () => {
+      locale.value = newLocale
+      langStore.switchLocale(newLocale)
+      await nextTick()
+    },
+  )
 }
 
 watch(() => colorMode.value, (val) => {
