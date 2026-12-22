@@ -7,12 +7,12 @@
     variant="text"
     @click="toggleColorMode"
   >
-    <v-icon>{{ colorMode.value === 'dark' ? 'mdi-weather-night' : 'mdi-white-balance-sunny'}}</v-icon>
+    <v-icon>{{ colorMode.value === 'dark' ? 'mdi-weather-night' : 'mdi-white-balance-sunny' }}</v-icon>
   </v-btn>
 </template>
 
 <script setup lang="ts">
-const theme = useTheme()
+const theme = useVTheme()
 const colorMode = useColorMode()
 const toggleColorMode = () => {
   colorMode.preference = colorMode.value === 'light' ? 'dark' : 'light'
@@ -24,7 +24,6 @@ watch(() => colorMode.value, (val) => {
 </script>
 
 <style scoped>
-
 .hero-icon :deep(svg) {
   width: 80px;
   height: 80px;
@@ -32,18 +31,24 @@ watch(() => colorMode.value, (val) => {
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-20px);
   }
 }
 
 @keyframes float-delayed {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) rotate(-15deg);
   }
+
   50% {
     transform: translateY(-15px) rotate(-15deg);
   }

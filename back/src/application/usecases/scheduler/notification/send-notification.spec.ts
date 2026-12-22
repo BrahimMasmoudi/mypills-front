@@ -13,6 +13,7 @@ describe('SendReminderNotification Use Case', () => {
             getDeviceToken: jest.fn(),
             saveFcmToken: jest.fn(),
             saveUser: jest.fn(),
+            getUserRole: jest.fn(),
         }
 
         mockNotificationGateway = {

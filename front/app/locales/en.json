@@ -379,5 +379,88 @@
     "taken": "Yes, I took it",
     "postpone1h": "In 1 hour",
     "postponeLater": "Later..."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Manage your medication inventory and reminders in natural language",
+    "clearChat": "Clear chat",
+    "inputPlaceholder": "Ask about your medications or reminders...",
+    "thinking": "Thinking...",
+    "retry": "Retry",
+    "emptyTitle": "How can I help with your cabinet?",
+    "emptySubtitle": "Try one of these examples or type your own request:",
+    "examples": [
+      "Show me all my medications",
+      "Which medications expire next month?",
+      "I used 2 pills of Doliprane",
+      "Remind me to take Doliprane tomorrow at 9 AM"
+    ],
+    "actions": {
+      "addMedication": "Add",
+      "updateMedication": "Update",
+      "deleteMedication": "Delete",
+      "updateMedicationQuantity": "Stock",
+      "createReminder": "Reminder",
+      "updateReminder": "Update reminder",
+      "deleteReminder": "Delete reminder"
+    },
+    "status": {
+      "pending": "Pending",
+      "executing": "Running...",
+      "consumed": "Confirmed",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "failed": "Failed"
+    },
+    "errors": {
+      "PERMISSION_DENIED": "You do not have permission to use the assistant.",
+      "QUOTA_EXCEEDED": "Daily assistant limit reached (15 messages/day). Please try again tomorrow.",
+      "TOKEN_EXPIRED": "This action preview has expired. Please ask again.",
+      "TOKEN_CONFLICT": "This action could not be completed because the item changed or is already processing.",
+      "VALIDATION_ERROR": "Some parameters are invalid. Please rephrase your request.",
+      "AI_PROVIDER_ERROR": "The AI service is temporarily unavailable. Please retry.",
+      "BACKEND_ERROR": "An unexpected error occurred while processing your request.",
+      "FEATURE_DISABLED": "The assistant is currently disabled."
+    },
+    "templates": {
+      "starters": {
+        "expiring": "Check expiring",
+        "reminders": "Check reminders",
+        "updateStock": "Update stock",
+        "deleteMedication": "Delete medication"
+      },
+      "expiringPrefix": "Show medications expiring within",
+      "daysValue": "{count} days",
+      "customDays": "Days",
+      "remindersPrefix": "Show",
+      "remindersSuffix": "reminders",
+      "reminderStatuses": {
+        "pending": "pending",
+        "done": "done",
+        "all": "all"
+      },
+      "stockPrefix": "I",
+      "directions": {
+        "used": "used",
+        "added": "added"
+      },
+      "customAmount": "Quantity",
+      "unitTypes": {
+        "pills": "pills",
+        "boxes": "boxes"
+      },
+      "stockOf": "of",
+      "deletePrefix": "Delete",
+      "selectMedication": "Select medication",
+      "noMedications": "No medications found",
+      "run": "Run"
+    },
+    "reminders": {
+      "statuses": {
+        "pending": "Pending",
+        "done": "Taken",
+        "failed": "Missed"
+      }
+    }
   }
 }

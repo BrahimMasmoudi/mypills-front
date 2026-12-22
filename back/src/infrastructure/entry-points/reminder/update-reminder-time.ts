@@ -12,7 +12,7 @@ export const updateReminderTime = onCall({ region: 'europe-west3', enforceAppChe
     const scheduler = createSchedulerAdapter()
     const reminderRepo = new FirestoreReminderRepositoryAdapter($firebaseConnector, scheduler)
 
-    await reminderRepo.updateReminderTime(id, new Date(newTime))
+    await reminderRepo.updateReminderTime(id, new Date(newTime), request.auth.uid)
 
     return { success: true }
 })

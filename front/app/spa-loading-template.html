@@ -1,0 +1,219 @@
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('nuxt-color-mode')
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      var isDark = stored === 'dark' || (stored !== 'light' && prefersDark)
+      var root = document.documentElement
+      root.classList.toggle('dark', isDark)
+      root.classList.toggle('light', !isDark)
+      root.style.colorScheme = isDark ? 'dark' : 'light'
+    } catch (e) {}
+  })()
+</script>
+
+<style>
+  :root {
+    --mp-bg: #f4f6f9;
+    --mp-card: #ffffff;
+    --mp-text: #0f172a;
+    --mp-muted: #475569;
+    --mp-border: rgba(15, 23, 42, 0.08);
+    --mp-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+    --mp-brand: #3643ba;
+    --mp-brand-soft: #9addff;
+    --mp-track: rgba(54, 67, 186, 0.12);
+    --glow: rgba(54, 67, 186, 0.14);
+    --grid: rgba(54, 67, 186, 0.06);
+  }
+
+  html.dark {
+    --mp-bg: #0b1120;
+    --mp-card: #162033;
+    --mp-text: #f8fafc;
+    --mp-muted: #94a3b8;
+    --mp-border: rgba(248, 250, 252, 0.1);
+    --mp-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
+    --mp-brand: #6c79f7;
+    --mp-brand-soft: #9addff;
+    --mp-track: rgba(108, 121, 247, 0.2);
+    --glow: rgba(54, 67, 186, 0.3);
+    --grid: rgba(154, 221, 255, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --mp-bg: #0b1120;
+      --mp-card: #162033;
+      --mp-text: #f8fafc;
+      --mp-muted: #94a3b8;
+      --mp-border: rgba(248, 250, 252, 0.1);
+      --mp-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
+      --mp-brand: #6c79f7;
+      --mp-brand-soft: #9addff;
+      --mp-track: rgba(108, 121, 247, 0.2);
+      --glow: rgba(54, 67, 186, 0.3);
+      --grid: rgba(154, 221, 255, 0.06);
+    }
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--mp-bg);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .mp-loader-root {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--mp-bg);
+    color: var(--mp-text);
+  }
+
+  .mp-loader-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 50% 45%, var(--glow) 0%, transparent 55%),
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 100% 100%, 2rem 2rem, 2rem 2rem;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 82%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 82%);
+  }
+
+  .mp-loader-card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(300px, calc(100vw - 2rem));
+    padding: 2rem 1.75rem 1.75rem;
+    border-radius: 24px;
+    background-color: var(--mp-card);
+    border: 1px solid var(--mp-border);
+    box-shadow: var(--mp-shadow);
+    text-align: center;
+  }
+
+  .mp-cabinet-svg {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 1rem;
+  }
+
+  .mp-slot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mp-slot-pulse 1.8s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .mp-slot-1 { animation-delay: 0s; }
+  .mp-slot-2 { animation-delay: 0.2s; }
+  .mp-slot-3 { animation-delay: 0.4s; }
+  .mp-slot-4 { animation-delay: 0.6s; }
+
+  .mp-cross {
+    transform-origin: 48px 16px;
+    animation: mp-cross-beat 2.4s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .mp-loader-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--mp-text);
+  }
+
+  .mp-loader-subtitle {
+    margin: 0.35rem 0 1.25rem;
+    font-size: 0.875rem;
+    color: var(--mp-muted);
+  }
+
+  .mp-progress-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--mp-track);
+    overflow: hidden;
+  }
+
+  .mp-progress-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 42%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--mp-brand), var(--mp-brand-soft));
+    animation: mp-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
+  @keyframes mp-slot-pulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.45; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  @keyframes mp-cross-beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  @keyframes mp-slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mp-slot,
+    .mp-cross,
+    .mp-progress-bar {
+      animation: none;
+    }
+    .mp-slot {
+      opacity: 0.85;
+    }
+    .mp-progress-bar {
+      width: 65%;
+      transform: none;
+    }
+  }
+</style>
+
+<div class="mp-loader-root" role="status" aria-live="polite">
+  <div class="mp-loader-backdrop" aria-hidden="true"></div>
+  <div class="mp-loader-card">
+    <svg class="mp-cabinet-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="10" y="14" width="40" height="40" rx="10" stroke="var(--mp-brand)" stroke-width="2.2" fill="var(--mp-track)" />
+      <line x1="16" y1="34" x2="44" y2="34" stroke="var(--mp-brand)" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round" />
+      <rect class="mp-slot mp-slot-1" x="17" y="21" width="10" height="6" rx="3" fill="var(--mp-brand)" />
+      <rect class="mp-slot mp-slot-2" x="33" y="21" width="10" height="6" rx="3" fill="var(--mp-brand-soft)" />
+      <circle class="mp-slot mp-slot-3" cx="22" cy="43" r="4" fill="var(--mp-brand-soft)" />
+      <circle class="mp-slot mp-slot-4" cx="38" cy="43" r="4" fill="var(--mp-brand)" />
+      <g class="mp-cross">
+        <circle cx="48" cy="16" r="9" fill="var(--mp-brand)" stroke="var(--mp-card)" stroke-width="2" />
+        <path d="M48 12V20M44 16H52" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+    </svg>
+    <h1 class="mp-loader-title">MyPills</h1>
+    <p class="mp-loader-subtitle">Preparing your cabinet…</p>
+    <div class="mp-progress-track" aria-hidden="true">
+      <div class="mp-progress-bar"></div>
+    </div>
+  </div>
+</div>
