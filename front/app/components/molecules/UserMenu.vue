@@ -202,7 +202,7 @@ const handleSignOut = async () => {
   navigateTo('/login')
 }
 
-const toggleColorMode = async (event?: MouseEvent) => {
+const toggleColorMode = async (event?: MouseEvent | KeyboardEvent) => {
   const nextMode = colorMode.value === 'light' ? 'dark' : 'light'
   const targetEl = (event?.currentTarget as HTMLElement | null) ?? null
 

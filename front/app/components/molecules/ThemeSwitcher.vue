@@ -21,7 +21,7 @@ const colorMode = useColorMode()
 const reducedMotion = usePreferredReducedMotion()
 const themeBtnRef = ref<ComponentPublicInstance | null>(null)
 
-const toggleColorMode = async (event?: MouseEvent) => {
+const toggleColorMode = async (event?: MouseEvent | KeyboardEvent) => {
   const nextMode = colorMode.value === 'light' ? 'dark' : 'light'
   const btnEl = (themeBtnRef.value?.$el as HTMLElement | undefined) ?? null
 

@@ -21,14 +21,14 @@ const isAbortError = (error: unknown): boolean =>
  * or falls back to the target element's center for keyboard activations.
  */
 export const computeRevealCircle = (
-  event: Pick<MouseEvent, 'clientX' | 'clientY'> | undefined,
+  event: Pick<MouseEvent, 'clientX' | 'clientY'> | KeyboardEvent | undefined,
   element: Pick<HTMLElement, 'getBoundingClientRect'> | null,
   viewport: { innerWidth: number; innerHeight: number } = typeof window !== 'undefined'
     ? window
     : { innerWidth: 0, innerHeight: 0 },
 ): RevealCircle => {
-  let x = event?.clientX ?? 0
-  let y = event?.clientY ?? 0
+  let x = event && 'clientX' in event ? event.clientX : 0
+  let y = event && 'clientY' in event ? event.clientY : 0
 
   if (x === 0 && y === 0) {
     if (element) {
@@ -136,7 +136,7 @@ export const runScopedViewTransition = async (
  * (or target element center for keyboard activations).
  */
 export const runThemeCircularReveal = async (
-  event: MouseEvent | undefined,
+  event: MouseEvent | KeyboardEvent | undefined,
   element: HTMLElement | null,
   reducedMotion: boolean,
   applyTheme: () => Promise<void> | void,
