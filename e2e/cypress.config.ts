@@ -5,14 +5,11 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { getStorage } from 'firebase-admin/storage'
 
 export default defineConfig({
-    allowCypressEnv: false,
     e2e: {
         baseUrl: process.env.CYPRESS_BASE_URL ?? 'http://localhost:3000',
         supportFile: './support/e2e.ts',
         specPattern: 'tests/**/*.cy.{js,jsx,ts,tsx}',
         numTestsKeptInMemory: 0,
-        experimentalFastVisibility: true,
-        experimentalMemoryManagement: true,
         screenshotOnRunFailure: true,
         defaultCommandTimeout: 30000,
         video: false,
