@@ -1,41 +1,49 @@
 <template>
-  <v-sheet v-if="medicationLoading" width="100%" height="100%">
-    <MoleculesMedicationsSkeletonLoader/>
-  </v-sheet>
+  <Transition name="pills-fade" mode="out-in">
+    <v-sheet
+      v-if="medicationLoading"
+      key="loading"
+      width="100%"
+      height="100%"
+    >
+      <MoleculesMedicationsSkeletonLoader/>
+    </v-sheet>
 
-  <v-sheet
-    v-else
-    width="100%"
-    height="calc(100vh - 64px)"
-    class="d-flex flex-column align-start mb-2 overflow-hidden pa-4"
-  >
-    <div class="w-100 flex-shrink-0">
-      <MoleculesMedicationsSearchSort
-        v-model:search-query="searchQuery"
-        v-model:sort-by="sortBy"
-        v-model:view-type="viewType"
-        :sort-order="sortOrder"
-        :sort-options="sortOptions"
-        :is-mobile="$device.isMobile"
-        @toggle-sort-order="toggleSortOrder"
-      />
-    </div>
+    <v-sheet
+      v-else
+      key="loaded"
+      width="100%"
+      height="calc(100vh - 64px)"
+      class="d-flex flex-column align-start mb-2 overflow-hidden pa-4"
+    >
+      <div class="w-100 flex-shrink-0">
+        <MoleculesMedicationsSearchSort
+          v-model:search-query="searchQuery"
+          v-model:sort-by="sortBy"
+          v-model:view-type="viewType"
+          :sort-order="sortOrder"
+          :sort-options="sortOptions"
+          :is-mobile="$device.isMobile"
+          @toggle-sort-order="toggleSortOrder"
+        />
+      </div>
 
-    <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column">
-      <MoleculesMedicationsTabs
-        v-model="tab"
-        :view-type="viewType"
-        :all-medication="allMedication"
-        :valid-medication="validMedication"
-        :expired-medication="expiredMedication"
-        :suppress-transitions="suppressGridTransitions"
-        @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
-        @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
-        @delete-pills="(med, done) => $emit('delete-pills', med, done)"
-        @update-medication-name="(med, name, done) => $emit('update-medication-name', med, name, done)"
-      />
-    </div>
-  </v-sheet>
+      <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column">
+        <MoleculesMedicationsTabs
+          v-model="tab"
+          :view-type="viewType"
+          :all-medication="allMedication"
+          :valid-medication="validMedication"
+          :expired-medication="expiredMedication"
+          :suppress-transitions="suppressGridTransitions"
+          @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
+          @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
+          @delete-pills="(med, done) => $emit('delete-pills', med, done)"
+          @update-medication-name="(med, name, done) => $emit('update-medication-name', med, name, done)"
+        />
+      </div>
+    </v-sheet>
+  </Transition>
 </template>
 
 <script setup lang="ts">

@@ -21,9 +21,7 @@
         v-for="i in 8"
         :key="i"
         cols="6"
-        sm="6"
-        md="4"
-        lg="3"
+        md="3"
       >
         <v-skeleton-loader
           elevation="2"
