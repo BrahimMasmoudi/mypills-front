@@ -119,6 +119,10 @@
         size="small"
         rounded="pill"
         class="font-weight-semibold tabular-nums"
+        :class="{
+          'expiry-chip-warning-light': isExpiringSoon && !isDark,
+          'expiry-chip-success-light': medication.status !== 'expired' && !isExpiringSoon && !isDark,
+        }"
       >
         <v-icon
           start
@@ -194,10 +198,13 @@ import { VALID_FORMS, type MedicationForm, type Medication } from '~/types/medic
 import { parseDate } from '~/composables/parseDate'
 import InfoDialog from '~/components/molecules/medications/InfoDialog.vue'
 import { useI18n } from 'vue-i18n'
+import { useTheme } from 'vuetify'
 import type { ToastType } from '~/composables/openToast';
 
 const { $open, $device } = useNuxtApp()
 const { t } = useI18n()
+const theme = useTheme()
+const isDark = computed(() => theme.global.current.value.dark)
 
 const { medication, isHighlighted = false } = defineProps<{
   medication: Medication
@@ -383,6 +390,14 @@ const quantityUnitLabel = computed(() => {
 
 .opacity-60 {
   opacity: 0.6;
+}
+
+.expiry-chip-success-light {
+  color: #166534 !important;
+}
+
+.expiry-chip-warning-light {
+  color: #92400e !important;
 }
 
 .pill-card-deleting {
