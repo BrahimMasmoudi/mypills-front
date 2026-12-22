@@ -1,16 +1,15 @@
 import { defineConfig } from 'cypress'
 import { plugin as cypressFirebasePlugin } from 'cypress-firebase'
-import admin from 'firebase-admin'
+import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 
 export default defineConfig({
-    allowCypressEnv: false,
     e2e: {
         baseUrl: process.env.CYPRESS_BASE_URL ?? 'http://localhost:3000',
         supportFile: './support/e2e.ts',
         specPattern: 'tests/**/*.cy.{js,jsx,ts,tsx}',
         numTestsKeptInMemory: 0,
-        experimentalFastVisibility: true,
-        experimentalMemoryManagement: true,
         screenshotOnRunFailure: true,
         defaultCommandTimeout: 30000,
         video: false,
@@ -36,7 +35,7 @@ export default defineConfig({
 
             process.env.GCLOUD_PROJECT = projectId
 
-            if (admin.apps.length === 0) {
+            if (admin.getApps().length === 0) {
                 let credential
                 const saEnv = process.env.CYPRESS_FIREBASE_SERVICE_ACCOUNT || process.env.SERVICE_ACCOUNT
 
@@ -44,7 +43,7 @@ export default defineConfig({
                     try {
                         // Handle both stringified JSON and potential raw objects
                         const serviceAccount = typeof saEnv === 'string' ? JSON.parse(saEnv) : saEnv
-                        credential = admin.credential.cert(serviceAccount)
+                        credential = admin.cert(serviceAccount)
                     } catch (e) {
                         console.error("Cypress Config: Failed to parse Service Account JSON", e)
                     }
@@ -75,7 +74,7 @@ export default defineConfig({
 
             on('task', {
                 async resetUserMedications(email: string) {
-                    const db = admin.firestore()
+                    const db = getFirestore()
                     const snapshot = await db.collection('medications')
                         .where('email', '==', email)
                         .get()
@@ -87,7 +86,7 @@ export default defineConfig({
                 },
 
                 async deleteUserFolder({ uid, folderName }: { uid: string, folderName: string }) {
-                    const bucket = admin.storage().bucket()
+                    const bucket = getStorage().bucket()
                     const prefix = `users/${uid}/${folderName}/`
 
                     try {
