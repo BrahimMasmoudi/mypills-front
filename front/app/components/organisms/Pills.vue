@@ -28,6 +28,7 @@
         :all-medication="allMedication"
         :valid-medication="validMedication"
         :expired-medication="expiredMedication"
+        :suppress-transitions="suppressGridTransitions"
         @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
         @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
         @delete-pills="(med, done) => $emit('delete-pills', med, done)"
@@ -58,6 +59,19 @@ const viewType = ref<'grid' | 'table'>('grid')
 const sortBy = ref<'name' | 'expiryDate' | 'quantity' | null>(null)
 const sortOrder = ref<'asc' | 'desc'>('asc')
 const tab = ref<string>('all')
+const suppressGridTransitions = ref(false)
+
+watch([searchQuery, sortBy, sortOrder], async () => {
+  suppressGridTransitions.value = true
+  await nextTick()
+  if (typeof requestAnimationFrame !== 'undefined') {
+    requestAnimationFrame(() => {
+      suppressGridTransitions.value = false
+    })
+  } else {
+    suppressGridTransitions.value = false
+  }
+})
 
 const sortOptions = [
   { value: 'name' as const, label: 'sort.name', icon: 'mdi-alphabetical' },
