@@ -3,17 +3,15 @@
     <TransitionGroup
       tag="div"
       :name="suppressTransitions ? '' : 'pill-grid'"
-      class="v-row position-relative d-flex align-stretch justify-start mt-0 px-1"
+      class="pill-grid position-relative mt-0"
       @before-leave="onBeforeLeave"
       @after-leave="onAfterLeave"
       @leave-cancelled="onLeaveCancelled"
     >
-      <v-col
+      <div
         v-for="medication in medications"
         :key="medication.medicationId"
         :ref="(el) => setColRef(medication.medicationId, el)"
-        md="3"
-        cols="6"
         class="pill-grid-item"
       >
         <AtomsPill
@@ -24,7 +22,7 @@
           @delete-pills="(med, done) => $emit('delete-pills', med, done)"
           @update-medication-name="(med, name, done) => $emit('update-medication-name', med, name, done)"
         />
-      </v-col>
+      </div>
     </TransitionGroup>
   </v-sheet>
 </template>
@@ -129,6 +127,25 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.pill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 8px 4px;
+  align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .pill-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.pill-grid-item {
+  min-width: 0;
+}
+
 .pill-grid-enter-active,
 .pill-grid-leave-active {
   transition:
