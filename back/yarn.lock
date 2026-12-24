@@ -567,12 +567,12 @@
     teeny-request "^9.0.0"
     uuid "^8.0.0"
 
-"@google-cloud/tasks@^7.4.0":
-  version "7.4.0"
-  resolved "https://registry.yarnpkg.com/@google-cloud/tasks/-/tasks-7.4.0.tgz#665a3251be30a7e22a206348c783de16c9ad3a64"
-  integrity sha512-06B8q9Mkks7XmE2Vzw//BOfLl+RgOrGc5veeycoG/WYzJ7TqHxT0cwF61UWXCL+WcdZNNkQT9ZJjMmipwmzi5g==
+"@google-cloud/tasks@^7.4.1":
+  version "7.4.1"
+  resolved "https://registry.yarnpkg.com/@google-cloud/tasks/-/tasks-7.4.1.tgz#3f98a92ca22981e755ce764d118f88c1810e94fb"
+  integrity sha512-P6oR2FDBhuh/oGWJ3Cnl0giHhqmAje44+kG591LCLkteNfwACxWbI0RL+lI410ew9FN3KH6ZuqFfP6llw4Srfg==
   dependencies:
-    google-gax "^6.0.0"
+    google-gax "^6.18.1"
 
 "@google/genai@^3.9.0":
   version "3.9.0"
@@ -3216,10 +3216,10 @@ firebase-functions-test@^3.4.1:
     lodash "^4.17.5"
     ts-deepmerge "^2.0.1"
 
-firebase-functions@^7.4.0:
-  version "7.4.0"
-  resolved "https://registry.yarnpkg.com/firebase-functions/-/firebase-functions-7.4.0.tgz#a8ca0121dd1a48edfbdd14d245ed6aed94eb7313"
-  integrity sha512-jR+c16q1E07dPVqU/sdbIEVEQJYSxjY6BFI+QR5/AvrnII8C6UkJv6fR8LJ+GKmcGUBe7SjO/MnEWLAeOiHWMw==
+firebase-functions@^7.4.1:
+  version "7.4.1"
+  resolved "https://registry.yarnpkg.com/firebase-functions/-/firebase-functions-7.4.1.tgz#c92c5ddbc2193f4bb70c6fe0391c29878cf088cc"
+  integrity sha512-WHe78ZxPHBxxGZ2X9Q8F2G9BVGtnfiGPXe5uas3XQBWpcRp7hGS0KceGYnoXn0Um2aqX1PLXOIy/XWOMlCyG0g==
   dependencies:
     "@types/cors" "^2.8.5"
     "@types/express" "^5.0.0"
@@ -3653,7 +3653,7 @@ google-gax@^4.3.3:
     retry-request "^7.0.0"
     uuid "^9.0.1"
 
-google-gax@^6.0.0:
+google-gax@^6.18.1:
   version "6.18.1"
   resolved "https://registry.yarnpkg.com/google-gax/-/google-gax-6.18.1.tgz#0e19bb81e50a3db5cc0d000d8b6696acb324ae54"
   integrity sha512-lERnZaz76OyOK+B6BEvTyqqUJUKtR1i4ktKalY9QCfRbW1TmrT/SbbxNHMbzjLTRA3vGbzBeEGGb8PGD/FtXxg==
@@ -6551,10 +6551,10 @@ undici-types@~6.19.2:
   resolved "https://registry.npmjs.org/undici-types/-/undici-types-6.19.8.tgz"
   integrity sha512-ve2KP6f/JnbPBFyobGHuerC9g1FYGn/F8n1LWTwNxCEzd6IfqTwUQcNXgEtmmQ6DlRrC1hrSrBnCZPokRrDHjw==
 
-undici@^8.14.0:
-  version "8.14.0"
-  resolved "https://registry.yarnpkg.com/undici/-/undici-8.14.0.tgz#25f8b8172b69c5f67f1b671522052030451748e6"
-  integrity sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==
+undici@^8.14.1:
+  version "8.14.1"
+  resolved "https://registry.yarnpkg.com/undici/-/undici-8.14.1.tgz#3f89641da088c09a0dc64d1b92b27b6fc9b55fd9"
+  integrity sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==
 
 unique-string@^2.0.0:
   version "2.0.0"
