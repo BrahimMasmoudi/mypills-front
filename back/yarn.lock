@@ -574,10 +574,10 @@
   dependencies:
     google-gax "^6.0.0"
 
-"@google/genai@^3.9.0":
-  version "3.9.0"
-  resolved "https://registry.yarnpkg.com/@google/genai/-/genai-3.9.0.tgz#7a0b2d74ce0ee02cba46c28c1d657f0ca6365057"
-  integrity sha512-IJmV+iCOjuV41C96fj/liWrCoFNH0rb894MP05fHitAfTBOrGGlt3hNSW1wQiTDHwmBDN+XyQzd66eGzFtub2A==
+"@google/genai@^3.12.0":
+  version "3.12.0"
+  resolved "https://registry.yarnpkg.com/@google/genai/-/genai-3.12.0.tgz#ee76c7b3c25e3f93b0b4f5e030b8b56891e876a6"
+  integrity sha512-q3R6b2ROsL2NBT+JJkYwGdLPgrdozU9JX7qZXBfjwKWX6M6+zLI7P37etxrbR9EIHOo9UR0+kVyrIrPUq/virg==
   dependencies:
     google-auth-library "^10.3.0"
     p-retry "^4.6.2"
