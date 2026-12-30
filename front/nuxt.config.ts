@@ -50,9 +50,6 @@ export default defineNuxtConfig({
         classSuffix: '-mode', // This adds .dark-mode or .light-mode to <html>
         storageKey: 'nuxt-color-mode'
     },
-    device: {
-        refreshOnResize: true
-    },
     piniaPersistedstate: {
         storage: 'localStorage'
     },
@@ -161,8 +158,10 @@ export default defineNuxtConfig({
         fonts: false
     },
     pwa: {
-        strategies: 'injectManifest',
-        srcDir: path.resolve(__dirname, 'server-worker'),
+        strategies: 'buildSW',
+        buildSW: {
+            swSrc: path.resolve(__dirname, 'server-worker/sw.js'),
+        },
         filename: 'sw.js',
         registerType: 'autoUpdate',
         manifest: {
