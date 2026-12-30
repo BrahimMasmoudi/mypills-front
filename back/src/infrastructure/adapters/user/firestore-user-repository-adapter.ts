@@ -1,6 +1,7 @@
 import { FirestoreConnector } from '../connectors/firestore-connector'
 import { CollectionReference, Timestamp } from 'firebase-admin/firestore'
 import { UserRepository } from '../../../domain/repositories/user/user-repository'
+import { UserRole } from '../../../domain/entities/assistant'
 
 export class FirestoreUserRepositoryAdapter implements UserRepository {
     private readonly collection: CollectionReference
@@ -35,5 +36,14 @@ export class FirestoreUserRepositoryAdapter implements UserRepository {
             email,
             lastUpdated: Timestamp.now(),
         }, { merge: true })
+    }
+
+    async getUserRole(userId: string): Promise<UserRole> {
+        const doc = await this.collection.doc(userId).get()
+        if (!doc.exists) {
+            return 'normal'
+        }
+        const role = doc.data()?.role
+        return role === 'super_user' ? 'super_user' : 'normal'
     }
 }

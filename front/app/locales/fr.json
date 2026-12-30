@@ -379,5 +379,88 @@
     "taken": "Oui, c'est fait",
     "postpone1h": "Dans 1 heure",
     "postponeLater": "Plus tard..."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Gérez votre armoire et vos rappels en langage naturel",
+    "clearChat": "Effacer la discussion",
+    "inputPlaceholder": "Posez une question sur vos médicaments ou rappels...",
+    "thinking": "Réflexion...",
+    "retry": "Réessayer",
+    "emptyTitle": "Comment puis-je vous aider ?",
+    "emptySubtitle": "Essayez l'un de ces exemples ou écrivez votre demande :",
+    "examples": [
+      "Montre-moi tous mes médicaments",
+      "Quels médicaments expirent le mois prochain ?",
+      "J'ai pris 2 comprimés de Doliprane",
+      "Rappelle-moi de prendre Doliprane demain à 9h"
+    ],
+    "actions": {
+      "addMedication": "Ajout",
+      "updateMedication": "Mise à jour",
+      "deleteMedication": "Suppression",
+      "updateMedicationQuantity": "Stock",
+      "createReminder": "Nouveau rappel",
+      "updateReminder": "Rappel",
+      "deleteReminder": "Suppr. rappel"
+    },
+    "status": {
+      "pending": "En attente",
+      "executing": "En cours...",
+      "consumed": "Confirmé",
+      "cancelled": "Annulé",
+      "expired": "Expiré",
+      "failed": "Échec"
+    },
+    "errors": {
+      "PERMISSION_DENIED": "Vous n'avez pas l'autorisation d'utiliser l'assistant.",
+      "QUOTA_EXCEEDED": "Limite quotidienne atteinte (15 messages/jour). Réessayez demain.",
+      "TOKEN_EXPIRED": "Cette proposition a expiré. Veuillez reformuler votre demande.",
+      "TOKEN_CONFLICT": "L'action n'a pas pu être exécutée car l'élément a changé ou est déjà en cours.",
+      "VALIDATION_ERROR": "Certains paramètres sont invalides. Veuillez préciser votre demande.",
+      "AI_PROVIDER_ERROR": "Le service IA est temporairement indisponible. Veuillez réessayer.",
+      "BACKEND_ERROR": "Une erreur est survenue lors du traitement de votre demande.",
+      "FEATURE_DISABLED": "L'assistant est actuellement désactivé."
+    },
+    "templates": {
+      "starters": {
+        "expiring": "Expirations",
+        "reminders": "Rappels",
+        "updateStock": "Mettre à jour le stock",
+        "deleteMedication": "Supprimer"
+      },
+      "expiringPrefix": "Médicaments expirant dans",
+      "daysValue": "{count} jours",
+      "customDays": "Jours",
+      "remindersPrefix": "Afficher les rappels",
+      "remindersSuffix": "",
+      "reminderStatuses": {
+        "pending": "en attente",
+        "done": "terminés",
+        "all": "tous"
+      },
+      "stockPrefix": "J'ai",
+      "directions": {
+        "used": "pris",
+        "added": "ajouté"
+      },
+      "customAmount": "Quantité",
+      "unitTypes": {
+        "pills": "unités",
+        "boxes": "boîtes"
+      },
+      "stockOf": "de",
+      "deletePrefix": "Supprimer",
+      "selectMedication": "Choisir un médicament",
+      "noMedications": "Aucun médicament trouvé",
+      "run": "Exécuter"
+    },
+    "reminders": {
+      "statuses": {
+        "pending": "À prendre",
+        "done": "Pris",
+        "failed": "Manqué"
+      }
+    }
   }
 }

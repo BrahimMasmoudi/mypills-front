@@ -61,7 +61,7 @@ describe('UpdateRemindersStatus Use Case', () => {
         await useCase.execute(mockIds, status)
 
         // Assert
-        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(mockIds, status)
+        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(mockIds, status, undefined)
     })
 
     it('should cancel tasks when status is done', async () => {
@@ -97,7 +97,7 @@ describe('UpdateRemindersStatus Use Case', () => {
         await useCase.execute(mockIds, status)
 
         // Assert
-        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(mockIds, 'failed')
+        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(mockIds, 'failed', undefined)
     })
 
     it('should decrement inventory when status is done', async () => {
@@ -136,7 +136,7 @@ describe('UpdateRemindersStatus Use Case', () => {
 
         const result = await useCase.execute(['rem-1'], 'done', true)
 
-        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(['rem-1'], 'done')
+        expect(mockRepo.updateRemindersStatus).toHaveBeenCalledWith(['rem-1'], 'done', undefined)
         expect(mockMedicationRepo.decrement).toHaveBeenCalledTimes(1)
         expect(result).toContainEqual({ medicationName: 'm1', remainingQuantity: 3, unit: 'pills' })
         expect(warnSpy).toHaveBeenCalled()

@@ -45,6 +45,7 @@ describe('DeleteMedication Use Case', () => {
     const createMockReminderRepo = (pendingIds: string[] = []): jest.Mocked<ReminderRepository> => ({
         saveBatch: jest.fn().mockResolvedValue(undefined),
         getById: jest.fn().mockResolvedValue(null),
+        listByUserId: jest.fn().mockResolvedValue([]),
         updateRemindersStatus: jest.fn().mockResolvedValue(undefined),
         updateReminderTime: jest.fn().mockResolvedValue(undefined),
         nextId: jest.fn().mockReturnValue('id-1'),

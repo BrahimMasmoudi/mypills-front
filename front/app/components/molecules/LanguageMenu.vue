@@ -1,5 +1,11 @@
 <template>
-  <v-menu location="bottom end" transition="slide-y-transition" :offset="8">
+  <v-menu
+    v-model="menuOpen"
+    location="bottom end"
+    transition="slide-y-transition"
+    :offset="8"
+    @after-leave="onMenuAfterLeave"
+  >
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
@@ -42,10 +48,27 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { useLanguageStore } from '~/store/language';
+import { useLanguageStore } from '~/store/language'
+import { runScopedViewTransition } from '~/utils/motion'
 
 const { locale } = useI18n()
 const langStore = useLanguageStore()
+const reducedMotion = usePreferredReducedMotion()
+const menuOpen = ref(false)
+let resolveMenuClose: (() => void) | null = null
+
+const onMenuAfterLeave = () => {
+  resolveMenuClose?.()
+  resolveMenuClose = null
+}
+
+const waitForMenuClose = () => {
+  if (!menuOpen.value) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    resolveMenuClose = resolve
+    menuOpen.value = false
+  })
+}
 
 const languages = [
   { code: 'en', name: 'English' },
@@ -56,9 +79,23 @@ const currentLanguage = computed(() => {
   return locale.value === 'fr' ? 'fr' : 'en'
 })
 
-const switchLocale = (newLocale: string) => {
-  locale.value = newLocale
-  langStore.switchLocale(newLocale)
+const switchLocale = async (newLocale: string) => {
+  if (newLocale === locale.value) {
+    menuOpen.value = false
+    return
+  }
+
+  await waitForMenuClose()
+
+  await runScopedViewTransition(
+    'locale',
+    reducedMotion.value === 'reduce',
+    async () => {
+      locale.value = newLocale
+      langStore.switchLocale(newLocale)
+      await nextTick()
+    },
+  )
 }
 </script>
 <style scoped>

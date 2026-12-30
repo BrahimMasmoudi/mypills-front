@@ -53,6 +53,6 @@ describe('updateReminderTime', () => {
         const result = await wrapped({ data, ...context } as any)
 
         expect(result).toEqual({ success: true })
-        expect(mockUpdateReminderTime).toHaveBeenCalledWith('reminder-abc', new Date(newTimeStr))
+        expect(mockUpdateReminderTime).toHaveBeenCalledWith('reminder-abc', new Date(newTimeStr), 'user-123')
     })
 })

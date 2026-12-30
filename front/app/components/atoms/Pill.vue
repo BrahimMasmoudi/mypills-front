@@ -1,6 +1,13 @@
 <template>
   <v-card
-    :class="['pill-card', { 'expired-card': medication.status === 'expired' }]"
+    :class="[
+      'pill-card',
+      {
+        'expired-card': medication.status === 'expired',
+        'pill-card-highlighted': isHighlighted,
+        'pill-card-deleting': loadingAction === 'delete',
+      },
+    ]"
     elevation="2"
     rounded="lg"
     data-cy="medication-card"
@@ -170,8 +177,11 @@
           {{ t('meds.quantity') }}
         </div>
         <span
-          class="font-weight-bold primary--text line-height-1"
-          :class="$device.isMobile ? 'text-subtitle-2' : 'text-subtitle-1'"
+          class="font-weight-bold primary--text line-height-1 quantity-value"
+          :class="[
+            $device.isMobile ? 'text-subtitle-2' : 'text-subtitle-1',
+            { 'quantity-pulse': isQuantityPulsing },
+          ]"
         >{{ medication.quantity }}{{ medication.unit === 'ml' ? ` ${t('meds.ml')}` : '' }}</span>
 
       </div>
@@ -200,8 +210,9 @@ import type { ToastType } from '~/composables/openToast';
 const { $open, $device } = useNuxtApp()
 const { t } = useI18n()
 
-const { medication } = defineProps<{
+const { medication, isHighlighted = false } = defineProps<{
   medication: Medication
+  isHighlighted?: boolean
 }>()
 
 
@@ -217,6 +228,29 @@ const loadingAction = ref<'increment' | 'decrement' | 'delete' | 'rename' | null
 const isEditing = ref(false)
 const editedName = ref(medication.name)
 const showFooterMobile = ref(false)
+const isQuantityPulsing = ref(false)
+const reducedMotion = usePreferredReducedMotion()
+let quantityPulseTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(
+  () => medication.quantity,
+  (newQty, oldQty) => {
+    if (newQty === oldQty || reducedMotion.value === 'reduce') return
+    isQuantityPulsing.value = false
+    nextTick(() => {
+      isQuantityPulsing.value = true
+      if (quantityPulseTimer) clearTimeout(quantityPulseTimer)
+      quantityPulseTimer = setTimeout(() => {
+        isQuantityPulsing.value = false
+        quantityPulseTimer = null
+      }, 220)
+    })
+  },
+)
+
+onBeforeUnmount(() => {
+  if (quantityPulseTimer) clearTimeout(quantityPulseTimer)
+})
 
 const handleCardClick = () => {
   if ($device.isMobile) {
@@ -295,8 +329,50 @@ const getTranslatedForm = (form: string) => {
 
 <style scoped>
 .pill-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
   overflow: hidden;
+}
+
+.pill-card-deleting {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.pill-card-highlighted {
+  animation: pill-highlight-pulse 1.1s var(--motion-ease-out);
+}
+
+.quantity-value {
+  display: inline-block;
+}
+
+.quantity-pulse {
+  animation: quantity-bump var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+@keyframes pill-highlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--v-theme-primary), 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(var(--v-theme-primary), 0.28);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--v-theme-primary), 0);
+  }
+}
+
+@keyframes quantity-bump {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .pill-card:hover {

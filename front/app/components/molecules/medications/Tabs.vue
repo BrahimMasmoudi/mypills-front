@@ -68,6 +68,8 @@
               <MoleculesPills
                 v-if="viewType === 'grid'"
                 :medications="getMedicationList(tabType)"
+                :suppress-transitions="suppressTransitions"
+                :highlight-new="highlightNew"
                 @decrement-pills="(med, amount, done) => $emit('decrement-pills', med, amount, done)"
                 @increment-pills="(med, amount, done) => $emit('increment-pills', med, amount, done)"
                 @delete-pills="(med, done) => $emit('delete-pills', med, done)"
@@ -114,11 +116,19 @@ const colorMode = useColorMode()
 
 const modelValue = defineModel<string>()
 
-const { allMedication, validMedication, expiredMedication } = defineProps<{
+const {
+  allMedication,
+  validMedication,
+  expiredMedication,
+  suppressTransitions = false,
+  highlightNew = false,
+} = defineProps<{
   viewType: 'grid' | 'table'
   allMedication: Medication[]
   validMedication: Medication[]
   expiredMedication: Medication[]
+  suppressTransitions?: boolean
+  highlightNew?: boolean
 }>()
 
 defineEmits<{

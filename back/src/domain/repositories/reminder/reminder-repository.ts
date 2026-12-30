@@ -7,13 +7,15 @@ export interface ReminderRepository {
 
     getById(id: string): Promise<Reminder | null>
 
-    updateRemindersStatus(id: string[], status: ReminderStatus): Promise<void>
+    listByUserId(userId: string): Promise<Reminder[]>
 
-    updateReminderTime(id: string, newTime: Date): Promise<void>
+    updateRemindersStatus(id: string[], status: ReminderStatus, userId?: string): Promise<void>
+
+    updateReminderTime(id: string, newTime: Date, userId?: string): Promise<void>
 
     nextId(): string
 
-    delete(reminderIds: ReminderId[]): Promise<void>
+    delete(reminderIds: ReminderId[], userId?: string): Promise<void>
 
     findPendingIdsByMedication(userId: string, medicationId: string): Promise<ReminderId[]>
 }

@@ -1,6 +1,7 @@
 import { Reminder } from '../../../domain/entities/reminder'
 import { FirestoreConnector } from '../connectors/firestore-connector'
 import { CollectionReference, Timestamp } from 'firebase-admin/firestore'
+import { HttpsError } from 'firebase-functions/v2/https'
 import { ReminderId, ReminderRepository } from '../../../domain/repositories/reminder/reminder-repository'
 import { TaskSchedulerPort } from '../../../domain/gateway/scheduler/task-scheduler-port'
 
@@ -65,8 +66,46 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
         } as Reminder
     }
 
-    async updateRemindersStatus(ids: string[], status: 'pending' | 'done' | 'failed'): Promise<void> {
+    async listByUserId(userId: string): Promise<Reminder[]> {
+        const snapshot = await this.collection
+            .where('userId', '==', userId)
+            .orderBy('scheduledTime', 'desc')
+            .get()
+
+        return snapshot.docs.map((doc) => {
+            const data = doc.data() as any
+            return {
+                sicknessName: data.sicknessName,
+                reminderId: doc.id,
+                userId: data.userId,
+                medName: data.medName,
+                medicationId: data.medicationId,
+                unit: data.unit,
+                quantity: data.quantity,
+                scheduledTime: (data.scheduledTime as unknown as Timestamp).toDate(),
+                status: data.status,
+            } as Reminder
+        })
+    }
+
+    private async assertOwnership(ids: string[], userId?: string): Promise<void> {
+        if (!userId || ids.length === 0) return
+
+        const docs = await Promise.all(ids.map((id) => this.collection.doc(id).get()))
+        for (const doc of docs) {
+            if (!doc.exists) {
+                throw new HttpsError('not-found', `Reminder ${doc.id} not found.`)
+            }
+            const data = doc.data() as any
+            if (data?.userId !== userId) {
+                throw new HttpsError('permission-denied', 'You do not have permission to modify this reminder.')
+            }
+        }
+    }
+
+    async updateRemindersStatus(ids: string[], status: 'pending' | 'done' | 'failed', userId?: string): Promise<void> {
         if (ids.length === 0) return
+        await this.assertOwnership(ids, userId)
         const batch = this.connector.firestore.batch()
         ids.forEach((id) => {
             const docRef = this.collection.doc(id)
@@ -78,7 +117,8 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
         await batch.commit()
     }
 
-    async updateReminderTime(id: string, newTime: Date): Promise<void> {
+    async updateReminderTime(id: string, newTime: Date, userId?: string): Promise<void> {
+        await this.assertOwnership([id], userId)
         const docRef = this.collection.doc(id)
         await docRef.update({
             scheduledTime: Timestamp.fromDate(newTime),
@@ -86,8 +126,9 @@ export class FirestoreReminderRepositoryAdapter implements ReminderRepository {
         })
     }
 
-    async delete(reminderIds: ReminderId[]): Promise<void> {
+    async delete(reminderIds: ReminderId[], userId?: string): Promise<void> {
         if (reminderIds.length === 0) return
+        await this.assertOwnership(reminderIds, userId)
 
         // 1. Cancel Cloud Tasks
         // 1. Cancel Cloud Tasks

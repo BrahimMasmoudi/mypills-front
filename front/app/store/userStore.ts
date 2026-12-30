@@ -2,15 +2,15 @@ import { defineStore } from 'pinia'
 import { GoogleAuthProvider, signInWithPopup, signOut, type User, type UserCredential } from '@firebase/auth'
 import { useFirebaseAuth, useDocument } from 'vuefire'
 import { doc } from 'firebase/firestore'
-import { ref, computed } from 'vue'
+import { shallowRef, markRaw, computed } from 'vue'
 import type { UserProfile } from '~/types/user'
 import { httpsCallable } from 'firebase/functions'
 
 export const useUserStore = defineStore('userStore', () => {
     const firestore = useFirestore()
     const auth = useFirebaseAuth()
-    const userCredentials = ref<UserCredential>()
-    const user = ref<User>()
+    const userCredentials = shallowRef<UserCredential>()
+    const user = shallowRef<User>()
 
     // Profile source and data
     const userDocSource = computed(() => user.value ? doc(firestore, 'users', user.value.uid) : null)
@@ -28,8 +28,9 @@ export const useUserStore = defineStore('userStore', () => {
     }
 
     const login = async () => {
-        userCredentials.value = await signInWithPopup(auth!, new GoogleAuthProvider())
-        user.value = userCredentials.value?.user
+        const cred = await signInWithPopup(auth!, new GoogleAuthProvider())
+        userCredentials.value = markRaw(cred)
+        user.value = markRaw(cred.user)
     }
 
     const logOut = async () => {

@@ -15,6 +15,7 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
      * STATE
      * ------------------------------------------------------------------ */
     const medications = ref<Medication[]>([])
+    const lastCreatedMedicationId = ref<string | null>(null)
 
     // The sourceQuery is the "trigger". useCollection watches this.
     const sourceQuery = ref<any>(null)
@@ -80,11 +81,17 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
     const createMedication = async (medication: Medication) => {
         const create = httpsCallable($functions, 'createMedication')
         const result = await create({ medication })
+        const createdId = (result.data as { medicationId?: string } | null)?.medicationId ?? medication.medicationId ?? null
+        lastCreatedMedicationId.value = createdId
         $analytics && logEvent($analytics, 'create_medication', {
             medication_name: medication.name,
             expiry_date: medication.expiryDate,
         })
         return result
+    }
+
+    const clearLastCreatedMedicationId = () => {
+        lastCreatedMedicationId.value = null
     }
 
     const incrementPills = async (medication: Medication, amount: number = 1) => {
@@ -201,6 +208,8 @@ export const useMedicationsStore = defineStore('medicationsStore', () => {
 
     return {
         medications,
+        lastCreatedMedicationId,
+        clearLastCreatedMedicationId,
         isLoading,
         initMedications,
         createMedication,

@@ -5,6 +5,10 @@ import { UpdateRemindersStatus } from '../../../application/usecases/reminder/up
 import { createSchedulerAdapter } from '../../config/scheduler'
 
 export const updateRemindersStatus = onCall({ region: 'europe-west3', enforceAppCheck: true }, async (request) => {
+    if (!request.auth?.uid) {
+        throw new HttpsError('unauthenticated', 'The function must be called while authenticated.')
+    }
+
     const { ids, status, isAppActive } = request.data
 
     // Validation
@@ -25,7 +29,7 @@ export const updateRemindersStatus = onCall({ region: 'europe-west3', enforceApp
 
     const useCase = new UpdateRemindersStatus(reminderRepo, scheduler, medicationRepo, userRepo, notificationGateway)
 
-    const lowStockItems = await useCase.execute(ids, status, isAppActive)
+    const lowStockItems = await useCase.execute(ids, status, isAppActive, request.auth.uid)
 
     return { success: true, lowStockItems }
 })

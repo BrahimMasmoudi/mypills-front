@@ -31,8 +31,13 @@ describe('deleteReminders onCall Function', () => {
 
         // 6. Assertions
         expect(useCaseSpy).toHaveBeenCalledTimes(1)
-        expect(useCaseSpy).toHaveBeenCalledWith(mockIds)
+        expect(useCaseSpy).toHaveBeenCalledWith(mockIds, 'user-456')
         expect(result).toEqual({ success: true })
+    })
+
+    it('should throw unauthenticated if auth is missing', async () => {
+        const wrapped = testEnv.wrap(functions.deleteReminders)
+        await expect(wrapped({ data: ['id-1'] } as any)).rejects.toThrow('authenticated')
     })
 
     it('should throw an error if the use case fails', async () => {
@@ -45,6 +50,7 @@ describe('deleteReminders onCall Function', () => {
         // Act & Assert
         await expect(wrapped({
             data: ['id-1'],
+            auth: { uid: 'user-456' },
         } as any)).rejects.toThrow('Deletion failed')
     })
 
@@ -53,7 +59,7 @@ describe('deleteReminders onCall Function', () => {
 
         // Act & Assert
         try {
-            await wrapped({ data: { not: 'an-array' } } as any)
+            await wrapped({ data: { not: 'an-array' }, auth: { uid: 'user-456' } } as any)
             fail('Should have thrown an error')
         } catch (error: any) {
             expect(error.code).toBe('invalid-argument')

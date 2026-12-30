@@ -11,6 +11,7 @@ describe('SaveUserToken Use Case', () => {
             saveFcmToken: jest.fn().mockResolvedValue(undefined),
             getDeviceToken: jest.fn(),
             saveUser: jest.fn().mockResolvedValue(undefined),
+            getUserRole: jest.fn(),
         }
 
         useCase = new SaveUserToken(mockUserRepo)

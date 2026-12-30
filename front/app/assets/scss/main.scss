@@ -6,6 +6,10 @@
   --bg-surface: #ffffff;
   --text-main: #1e293b;
   --card-bg: #ffffff;
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 240ms;
+  --motion-duration-reveal: 420ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark-mode {
@@ -17,6 +21,46 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
+}
+
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.vt-freeze-transitions *,
+html.vt-freeze-transitions *::before,
+html.vt-freeze-transitions *::after {
+  transition: none !important;
+}
+
+html[data-vt="locale"]::view-transition-old(root),
+html[data-vt="locale"]::view-transition-new(root) {
+  animation-duration: var(--motion-duration-fast);
+}
+
+.pills-fade-enter-active,
+.pills-fade-leave-active {
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.pills-fade-enter-from,
+.pills-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0.01ms;
+    --motion-duration-base: 0.01ms;
+    --motion-duration-reveal: 0.01ms;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }
 
 .firebase-emulator-warning {

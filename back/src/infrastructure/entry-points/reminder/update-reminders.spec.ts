@@ -38,8 +38,13 @@ describe('updateRemindersStatus onCall Function', () => {
 
         // 6. Assertions
         expect(useCaseSpy).toHaveBeenCalledTimes(1)
-        expect(useCaseSpy).toHaveBeenCalledWith(mockData.ids, mockData.status, undefined)
+        expect(useCaseSpy).toHaveBeenCalledWith(mockData.ids, mockData.status, undefined, 'user-456')
         expect(result).toEqual({ success: true })
+    })
+
+    it('should throw unauthenticated if auth is missing', async () => {
+        const wrapped = testEnv.wrap(functions.updateRemindersStatus)
+        await expect(wrapped({ data: { ids: ['id-1'], status: 'done' } } as any)).rejects.toThrow('authenticated')
     })
 
     it('should throw HttpsError if ids is not an array', async () => {
@@ -52,7 +57,7 @@ describe('updateRemindersStatus onCall Function', () => {
 
         // Act & Assert
         try {
-            await wrapped({ data: invalidData } as any)
+            await wrapped({ data: invalidData, auth: { uid: 'user-456' } } as any)
             fail('Should have thrown an error')
         } catch (error: any) {
             expect(error.code).toBe('invalid-argument')
@@ -70,7 +75,7 @@ describe('updateRemindersStatus onCall Function', () => {
 
         // Act & Assert
         try {
-            await wrapped({ data: invalidData } as any)
+            await wrapped({ data: invalidData, auth: { uid: 'user-456' } } as any)
             fail('Should have thrown an error')
         } catch (error: any) {
             expect(error.code).toBe('invalid-argument')
@@ -91,6 +96,6 @@ describe('updateRemindersStatus onCall Function', () => {
         }
 
         // Act & Assert
-        await expect(wrapped({ data: mockData } as any)).rejects.toThrow('Internal Database Error')
+        await expect(wrapped({ data: mockData, auth: { uid: 'user-456' } } as any)).rejects.toThrow('Internal Database Error')
     })
 })

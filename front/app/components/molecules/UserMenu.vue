@@ -1,9 +1,11 @@
 <template>
   <v-menu
+    v-model="userMenuOpen"
     location="bottom end"
     transition="slide-y-transition"
     :offset="12"
     content-class="user-menu-popover"
+    @after-leave="onUserMenuAfterLeave"
   >
     <template #activator="{ props }">
       <div class="user-menu-activator" v-bind="props">
@@ -44,7 +46,7 @@
         <v-list-item
           class="menu-item-premium mb-2"
           :ripple="{ class: 'text-primary' }"
-          @click="toggleColorMode"
+          @click="toggleColorMode($event)"
         >
           <template #prepend>
             <div class="icon-container mr-3" :class="colorMode.value === 'dark' ? 'icon-amber' : 'icon-blue'">
@@ -64,7 +66,12 @@
         </v-list-item>
 
         <!-- Language Switcher -->
-        <v-menu location="start top" transition="scale-transition" :offset="12">
+        <v-menu
+          v-model="langMenuOpen"
+          location="start top"
+          transition="scale-transition"
+          :offset="12"
+        >
           <template #activator="{ props }">
             <v-list-item
               v-bind="props"
@@ -177,11 +184,13 @@ import { useTheme } from 'vuetify'
 import { useCountryStore } from '~/store/country';
 import CountryDialog from '~/components/molecules/CountryDialog.vue';
 import { useLanguageStore } from '~/store/language';
+import { runScopedViewTransition, runThemeCircularReveal } from '~/utils/motion';
 
 const userStore = useUserStore()
 const { t, locale } = useI18n()
 const theme = useTheme()
 const colorMode = useColorMode()
+const reducedMotion = usePreferredReducedMotion()
 const { $open } = useNuxtApp()
 const { confirmFrance, clearCountry } = useCountryStore()
 
@@ -193,8 +202,20 @@ const handleSignOut = async () => {
   navigateTo('/login')
 }
 
-const toggleColorMode = () => {
-  colorMode.preference = colorMode.value === 'light' ? 'dark' : 'light'
+const toggleColorMode = async (event?: MouseEvent | KeyboardEvent) => {
+  const nextMode = colorMode.value === 'light' ? 'dark' : 'light'
+  const targetEl = (event?.currentTarget as HTMLElement | null) ?? null
+
+  await runThemeCircularReveal(
+    event,
+    targetEl,
+    reducedMotion.value === 'reduce',
+    async () => {
+      colorMode.preference = nextMode
+      theme.change(nextMode)
+      await nextTick()
+    },
+  )
 }
 
 const openSupportEmail = () => {
@@ -214,9 +235,42 @@ const languages = [
   { code: 'fr', name: 'Français' }
 ]
 
-const switchLocale = (newLocale: string) => {
-  locale.value = newLocale
-  langStore.switchLocale(newLocale)
+const userMenuOpen = ref(false)
+const langMenuOpen = ref(false)
+let resolveUserMenuClose: (() => void) | null = null
+
+const onUserMenuAfterLeave = () => {
+  resolveUserMenuClose?.()
+  resolveUserMenuClose = null
+}
+
+const waitForMenusClose = () => {
+  langMenuOpen.value = false
+  if (!userMenuOpen.value) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    resolveUserMenuClose = resolve
+    userMenuOpen.value = false
+  })
+}
+
+const switchLocale = async (newLocale: string) => {
+  if (newLocale === locale.value) {
+    langMenuOpen.value = false
+    userMenuOpen.value = false
+    return
+  }
+
+  await waitForMenusClose()
+
+  await runScopedViewTransition(
+    'locale',
+    reducedMotion.value === 'reduce',
+    async () => {
+      locale.value = newLocale
+      langStore.switchLocale(newLocale)
+      await nextTick()
+    },
+  )
 }
 
 watch(() => colorMode.value, (val) => {
