@@ -1,7 +1,6 @@
 name: Verify, Deploy Staging & E2E on PR
 on:
   pull_request:
-  pull_request_target:
   workflow_dispatch:
 
 env:
@@ -11,12 +10,9 @@ concurrency:
   group: >-
     ${{
       (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository))
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
       && 'firebase-staging-pipeline'
-      || (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-      && format('fork-{0}', github.ref)
-      || format('noop-{0}-{1}', github.event_name, github.run_id))
+      || format('fork-{0}', github.ref)
     }}
   cancel-in-progress: false
 
@@ -28,15 +24,9 @@ permissions:
 jobs:
   # JOB 1: Install Dependencies (secret-free)
   install:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]') ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
@@ -67,8 +57,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
@@ -128,19 +116,16 @@ jobs:
       - name: Typecheck E2E
         run: yarn --cwd e2e typecheck
 
-  # JOB 3: Deploy Staging Build & Migrations (same-repo PRs, Dependabot pull_request_target & workflow_dispatch)
+  # JOB 3: Deploy Staging Build & Migrations (same-repo non-Dependabot PRs & workflow_dispatch)
   deploy:
     needs: test
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
@@ -221,14 +206,11 @@ jobs:
     needs: deploy
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.ref }}
       - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
