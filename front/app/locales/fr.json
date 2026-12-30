@@ -330,7 +330,15 @@
     "empty": "Vous n'avez pas des ordonnances en ce moment",
     "noResults": "Aucun document ne correspond à votre recherche",
     "subtitle": "Gérez et consultez vos ordonnances scannées",
-    "search": "Chercher un document"
+    "search": "Chercher un document",
+    "allDocuments": "Tous les documents",
+    "folders": "Dossiers",
+    "backToFolders": "Retour aux dossiers",
+    "open": "Ouvrir",
+    "renameFolder": "Renommer le dossier",
+    "deleteFolder": "Supprimer le dossier",
+    "share": "Partager",
+    "rename": "Renommer"
   },
   "guideDialog": {
     "title": "Activer les alertes urgentes",
