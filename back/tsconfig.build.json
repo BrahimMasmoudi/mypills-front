@@ -12,6 +12,7 @@
     "migrations",
     "lib",
     "**/*.spec.ts",
-    "**/*.test.ts"
+    "**/*.test.ts",
+    "**/*-test-helpers.ts"
   ]
 }
