@@ -57,12 +57,7 @@ export default defineNuxtConfig({
         storage: 'localStorage'
     },
     vuefire: {
-        analytics: {
-            enabled: ['production', 'staging'].includes(process.env.ENVIRONMENT || '')
-        },
         auth: { enabled: true, sessionCookie: false },
-        firestore: { enable: true },
-        storage: { enable: true },
         emulators: {
             enabled: false,
         },
