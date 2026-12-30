@@ -51,10 +51,18 @@
 <script setup lang="ts">
 import type { Medication } from '~/types/medication'
 import { useDisplay } from 'vuetify'
+import { useI18n } from 'vue-i18n'
+import { getCurrentUser } from 'vuefire'
 import CreateMedicationDialog from '~/components/molecules/medications/CreateMedicationDialog.vue'
+import { useMedicationsStore } from '~/store/medications'
+import { useCountryStore } from '~/store/country'
+import type { ToastType } from '~/composables/openToast'
 
+const { t } = useI18n()
 const { smAndDown } = useDisplay()
 const { $device, $open } = useNuxtApp()
+const medicationStore = useMedicationsStore()
+const { selectedCountry } = storeToRefs(useCountryStore())
 const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 
 const { medications } = defineProps<{
@@ -100,10 +108,20 @@ const toggleSortOrder = () => {
 }
 
 const openAddMedicationDialog = async () => {
-  await $open(CreateMedicationDialog, {
+  const user = await getCurrentUser()
+  if (!user?.uid) return
+  const toastType = await $open<ToastType>(CreateMedicationDialog, {
     scrim: true,
-    isPersistent: false,
+    isPersistent: true,
+    createMedication: async (med: Medication) => {
+      await medicationStore.createMedication(med)
+    },
+    userUid: user.uid,
+    email: user.email ?? '',
+    medications: medications ?? [],
+    selectedCountry: selectedCountry.value ?? 'OTHER',
   })
+  if (toastType && toastType !== 'canceled') openToast(toastType, t(toastType))
 }
 
 const sortMedications = (meds: Medication[]) => {
