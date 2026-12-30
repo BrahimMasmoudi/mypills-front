@@ -161,8 +161,10 @@ export default defineNuxtConfig({
         fonts: false
     },
     pwa: {
-        strategies: 'injectManifest',
-        srcDir: path.resolve(__dirname, 'server-worker'),
+        strategies: 'buildSW',
+        buildSW: {
+            swSrc: 'server-worker/sw.js',
+        },
         filename: 'sw.js',
         registerType: 'autoUpdate',
         manifest: {
