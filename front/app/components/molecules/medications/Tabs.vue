@@ -31,7 +31,9 @@
         <v-tab
           value="valid"
           class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill px-2 px-sm-4"
-          :class="modelValue === 'valid' ? 'bg-green-lighten text-green' : 'text-medium-emphasis'"
+          :class="[
+            modelValue === 'valid' ? 'bg-green-lighten text-green' : (validMedication.length > 0 ? 'text-green' : 'text-medium-emphasis')
+          ]"
           color="green"
           variant="text"
         >
@@ -41,7 +43,7 @@
           {{ isMobileViewport ? t('meds.valid') : t('meds.valid_long') }}
           <v-badge
             :content="validMedication.length"
-            :color="modelValue === 'valid' ? 'green' : 'grey'"
+            :color="modelValue === 'valid' || validMedication.length > 0 ? 'green' : 'grey'"
             inline
           />
         </v-tab>
