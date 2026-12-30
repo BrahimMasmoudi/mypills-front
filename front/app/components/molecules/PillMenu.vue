@@ -16,6 +16,34 @@
         />
       </template>
       <v-list density="compact" class="rounded-lg">
+        <!-- Quantity edit for expired items -->
+        <template v-if="medication.status === 'expired'">
+          <v-list-item
+            class="menu-item"
+            @click="handleIncrement(stepAmount)"
+          >
+            <template #prepend>
+              <v-icon icon="mdi-plus" color="primary" size="small"/>
+            </template>
+            <v-list-item-title class="text-body-2">
+              {{ t('meds.quantity') }} +{{ stepAmount }}
+            </v-list-item-title>
+          </v-list-item>
+          <v-list-item
+            class="menu-item"
+            :disabled="medication.quantity <= 0"
+            @click="handleDecrement(Math.min(stepAmount, medication.quantity))"
+          >
+            <template #prepend>
+              <v-icon icon="mdi-minus" color="warning" size="small"/>
+            </template>
+            <v-list-item-title class="text-body-2">
+              {{ t('meds.quantity') }} -{{ stepAmount }}
+            </v-list-item-title>
+          </v-list-item>
+          <v-divider class="my-1"/>
+        </template>
+
         <!-- Add Box -->
         <v-list-item
           v-if="(medication.unitsPerBox || 1) > 1"
@@ -109,6 +137,7 @@ const emit = defineEmits<{
 }>()
 
 const loadingAction = ref<'increment' | 'decrement' | 'delete' | null>(null)
+const stepAmount = computed(() => (medication.unit === 'ml' ? 5 : 1))
 
 const handleIncrement = (amount = 1) => {
   loadingAction.value = 'increment'

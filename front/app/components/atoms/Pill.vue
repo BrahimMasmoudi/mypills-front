@@ -23,7 +23,62 @@
           rounded="lg"
           class="d-none d-sm-flex pill-avatar flex-shrink-0"
         >
-          <v-icon :icon="formIcon" class="pill-avatar-icon" />
+          <!-- Scored round tablet -->
+          <svg
+            v-if="formType === 'tablet'"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="8" />
+            <path d="M6.5 12h11" />
+          </svg>
+          <!-- Capsule -->
+          <svg
+            v-else-if="formType === 'capsule'"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+            <path d="m8.5 8.5 7 7" />
+          </svg>
+          <!-- Bullet-shaped suppository -->
+          <svg
+            v-else-if="formType === 'suppository'"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M12 3c3 3 4.5 7 4.5 11.5A4.5 4.5 0 0 1 12 19a4.5 4.5 0 0 1-4.5-4.5C7.5 10 9 6 12 3Z" />
+            <path d="M8.5 17h7" />
+          </svg>
+          <!-- Liquid bottle -->
+          <svg
+            v-else
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M10 3h4v3l3 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l3-4V3Z" />
+            <path d="M9 14h6" />
+          </svg>
         </v-avatar>
 
         <div class="min-w-0 flex-grow-1">
@@ -151,45 +206,60 @@
 
     <div class="d-flex align-center justify-space-between px-2 px-sm-4 py-2 py-sm-3 ga-1 ga-sm-2">
       <v-btn
-        icon="mdi-minus"
+        v-if="medication.status === 'expired'"
+        color="error"
         variant="tonal"
-        :color="medication.status === 'expired' ? 'error' : 'primary'"
-        size="small"
         rounded="lg"
-        class="pill-stepper-btn"
-        data-cy="decrement-button"
-        :aria-label="`${t('meds.quantity')} -`"
-        :loading="loadingAction === 'decrement'"
-        :disabled="medication.quantity <= 0 || loadingAction !== null"
-        @click.stop="handleDecrement"
-      />
+        block
+        height="36"
+        prepend-icon="mdi-delete-outline"
+        class="text-none font-weight-semibold remove-expired-btn"
+        data-cy="remove-expired-button"
+        :loading="loadingAction === 'delete'"
+        @click.stop="confirmDeleteExpired"
+      >
+        {{ t('meds.removeExpired') }}
+      </v-btn>
 
-      <div class="d-flex flex-column align-center min-w-0 flex-grow-1">
-        <span
-          class="font-weight-bold text-subtitle-1 text-sm-h6 line-height-1 quantity-value tabular-nums"
-          :class="[
-            medication.status === 'expired' ? 'text-error' : 'text-high-emphasis',
-            { 'quantity-pulse': isQuantityPulsing },
-          ]"
-        >{{ medication.quantity }}</span>
-        <span class="text-caption font-weight-medium text-medium-emphasis pill-unit-label text-truncate mw-100">
-          {{ quantityUnitLabel }}
-        </span>
-      </div>
+      <template v-else>
+        <v-btn
+          icon="mdi-minus"
+          variant="tonal"
+          color="primary"
+          size="small"
+          rounded="lg"
+          class="pill-stepper-btn"
+          data-cy="decrement-button"
+          :aria-label="`${t('meds.quantity')} -`"
+          :loading="loadingAction === 'decrement'"
+          :disabled="medication.quantity <= 0 || loadingAction !== null"
+          @click.stop="handleDecrement"
+        />
 
-      <v-btn
-        icon="mdi-plus"
-        variant="tonal"
-        :color="medication.status === 'expired' ? 'error' : 'primary'"
-        data-cy="increment-button"
-        size="small"
-        rounded="lg"
-        class="pill-stepper-btn"
-        :aria-label="`${t('meds.quantity')} +`"
-        :loading="loadingAction === 'increment'"
-        :disabled="loadingAction !== null"
-        @click.stop="handleIncrement"
-      />
+        <div class="d-flex flex-column align-center min-w-0 flex-grow-1">
+          <span
+            class="font-weight-bold text-subtitle-1 text-sm-h6 line-height-1 quantity-value tabular-nums text-high-emphasis"
+            :class="{ 'quantity-pulse': isQuantityPulsing }"
+          >{{ medication.quantity }}</span>
+          <span class="text-caption font-weight-medium text-medium-emphasis pill-unit-label text-truncate mw-100">
+            {{ quantityUnitLabel }}
+          </span>
+        </div>
+
+        <v-btn
+          icon="mdi-plus"
+          variant="tonal"
+          color="primary"
+          data-cy="increment-button"
+          size="small"
+          rounded="lg"
+          class="pill-stepper-btn"
+          :aria-label="`${t('meds.quantity')} +`"
+          :loading="loadingAction === 'increment'"
+          :disabled="loadingAction !== null"
+          @click.stop="handleIncrement"
+        />
+      </template>
     </div>
   </v-card>
 </template>
@@ -198,12 +268,15 @@
 import { VALID_FORMS, type MedicationForm, type Medication } from '~/types/medication'
 import { parseDate } from '~/composables/parseDate'
 import InfoDialog from '~/components/molecules/medications/InfoDialog.vue'
+import ValidationWithWarningDialog from '~/components/molecules/ValidationWithWarningDialog.vue'
+import { useReminderStore } from '~/store/reminder'
 import { useI18n } from 'vue-i18n'
 import { useTheme } from 'vuetify'
 import type { ToastType } from '~/composables/openToast';
 
 const { $open, $device } = useNuxtApp()
 const { t } = useI18n()
+const reminderStore = useReminderStore()
 const theme = useTheme()
 const isDark = computed(() => theme.global.current.value.dark)
 
@@ -310,6 +383,30 @@ const showMedicationDetails = async () => {
   })
 }
 
+const confirmDeleteExpired = async () => {
+  const pending = reminderStore.reminders.filter(
+    r => r.medicationId === medication.medicationId && r.status === 'pending',
+  )
+  const treatments = [...new Set(pending.map(r => r.sicknessName).filter(Boolean))].join(', ')
+  const message = pending.length > 0
+    ? t('dialogDelete.messageWithPendingReminders', { count: pending.length, treatments })
+    : t('dialogDelete.message')
+
+  const result = await $open<ToastType>(ValidationWithWarningDialog, {
+    scrim: true,
+    isPersistent: true,
+    title: t('dialogDelete.title'),
+    message,
+  })
+
+  if (result === 'success') {
+    loadingAction.value = 'delete'
+    emit('delete-pills', medication, () => {
+      loadingAction.value = null
+    })
+  }
+}
+
 const getTranslatedForm = (form: string) => {
   if (!form) return ''
   const key = form.toLowerCase().split(' ')[0] as MedicationForm
@@ -321,14 +418,13 @@ const getTranslatedForm = (form: string) => {
   return t('meds.quantity')
 }
 
-const formIcon = computed(() => {
-  if (medication.unit === 'ml') return 'mdi-bottle-tonic-outline'
+const formType = computed<'tablet' | 'capsule' | 'suppository' | 'liquid'>(() => {
+  if (medication.unit === 'ml') return 'liquid'
   const form = medication.details?.form?.toLowerCase() ?? ''
-  if (form.includes('supposit')) return 'mdi-medical-bag'
-  if (form.includes('sirop') || form.includes('solution') || form.includes('suspension')) return 'mdi-bottle-tonic-outline'
-  if (form.includes('gélule') || form.includes('capsule')) return 'mdi-pill'
-  if (form.includes('comprimé') || form.includes('tablet')) return 'mdi-circle-double'
-  return 'mdi-pill'
+  if (form.includes('supposit')) return 'suppository'
+  if (form.includes('sirop') || form.includes('solution') || form.includes('suspension')) return 'liquid'
+  if (form.includes('gélule') || form.includes('capsule')) return 'capsule'
+  return 'tablet'
 })
 
 const isExpiringSoon = computed(() => {
@@ -530,7 +626,17 @@ const quantityUnitLabel = computed(() => {
   max-width: 100%;
 }
 
+.remove-expired-btn {
+  letter-spacing: 0 !important;
+  font-size: 0.8125rem !important;
+}
+
 @media (max-width: 599px) {
+  .remove-expired-btn {
+    font-size: 0.75rem !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
   .pill-name-text {
     font-size: 0.8125rem !important;
     line-height: 1.2 !important;

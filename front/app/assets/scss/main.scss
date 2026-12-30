@@ -1,5 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+
 .v-list-item {
   cursor: pointer;
+}
+
+body,
+.v-application {
+  font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif !important;
 }
 
 :root {

@@ -71,6 +71,7 @@
     "expired": "Expired",
     "expiredLabel": "Expired",
     "expired_long": "Expired medications",
+    "removeExpired": "Remove expired",
     "valid": "Valid",
     "valid_long": "Valid medications",
     "no-result": "No medications found",
