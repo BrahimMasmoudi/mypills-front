@@ -142,10 +142,17 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .pill-grid {
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pill-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
