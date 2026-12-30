@@ -4,12 +4,12 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "outDir": "lib",
-    "moduleResolution": "node",
     "resolveJsonModule": true,
     "strict": true,
     "target": "es2022",
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["node", "jest"]
   },
   "compileOnSave": true,
   "include": [

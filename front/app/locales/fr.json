@@ -69,7 +69,9 @@
     "all": "Tous",
     "all_long": "Tous les médicaments",
     "expired": "Expirés",
+    "expiredLabel": "Expiré",
     "expired_long": "Médicaments expirés",
+    "removeExpired": "Supprimer l'expiré",
     "valid": "Valides",
     "valid_long": "Médicaments valides",
     "no-result": "Pas de médicaments trouvés",
@@ -329,7 +331,15 @@
     "empty": "Vous n'avez pas des ordonnances en ce moment",
     "noResults": "Aucun document ne correspond à votre recherche",
     "subtitle": "Gérez et consultez vos ordonnances scannées",
-    "search": "Chercher un document"
+    "search": "Chercher un document",
+    "allDocuments": "Tous les documents",
+    "folders": "Dossiers",
+    "backToFolders": "Retour aux dossiers",
+    "open": "Ouvrir",
+    "renameFolder": "Renommer le dossier",
+    "deleteFolder": "Supprimer le dossier",
+    "share": "Partager",
+    "rename": "Renommer"
   },
   "guideDialog": {
     "title": "Activer les alertes urgentes",

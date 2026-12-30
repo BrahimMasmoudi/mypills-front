@@ -17,9 +17,7 @@ describe('Prescription Upload', () => {
     it('should upload a prescription PDF successfully', () => {
         cy.visit('/prescriptions')
 
-        cy.get('[data-cy="fab-button"] .v-fab__container > .v-btn', { timeout: 15000 }).should('be.visible').click()
-
-        cy.get('[data-cy="scan-document-button"]').should('be.visible').click()
+        cy.get('[data-cy="scan-document-button"]', { timeout: 15000 }).first().should('be.visible').click()
         cy.get('[data-cy="document-scanner-dialog"]', { timeout: 5000 }).should('be.visible')
 
         cy.get('[data-cy="mode-pdf-btn"]').click()

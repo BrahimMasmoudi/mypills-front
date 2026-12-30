@@ -9,6 +9,7 @@ import { createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 import 'vuetify/styles';
+import '../app/assets/scss/main.scss';
 
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 
@@ -73,7 +74,19 @@ setup((app) => {
 });
 
 const preview: Preview = {
+  decorators: [
+    () => ({
+      template: '<v-app style="background: var(--bg-surface); min-height: 100vh;"><v-main><div class="pa-4"><story /></div></v-main></v-app>',
+    }),
+  ],
   parameters: {
+    backgrounds: {
+      default: 'mypills-light',
+      values: [
+        { name: 'mypills-light', value: '#f6f8fc' },
+        { name: 'mypills-dark', value: '#0f172a' },
+      ],
+    },
     viewport: {
       options: INITIAL_VIEWPORTS,
     },

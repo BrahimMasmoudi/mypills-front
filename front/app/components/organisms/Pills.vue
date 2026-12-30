@@ -14,21 +14,23 @@
       key="loaded"
       width="100%"
       height="calc(100vh - 64px)"
-      class="d-flex flex-column align-start mb-2 overflow-hidden pa-4"
+      color="transparent"
+      class="d-flex flex-column align-center overflow-hidden pa-4 pa-sm-6"
     >
-      <div class="w-100 flex-shrink-0">
+      <div class="w-100 flex-shrink-0" style="max-width: 1200px;">
         <MoleculesMedicationsSearchSort
           v-model:search-query="searchQuery"
           v-model:sort-by="sortBy"
           v-model:view-type="viewType"
           :sort-order="sortOrder"
           :sort-options="sortOptions"
-          :is-mobile="$device.isMobile"
+          :is-mobile="isMobileViewport"
           @toggle-sort-order="toggleSortOrder"
+          @add-medication="openAddMedicationDialog"
         />
       </div>
 
-      <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column">
+      <div class="w-100 flex-grow-1 overflow-hidden d-flex flex-column" style="max-width: 1200px;">
         <MoleculesMedicationsTabs
           v-model="tab"
           :view-type="viewType"
@@ -48,6 +50,20 @@
 
 <script setup lang="ts">
 import type { Medication } from '~/types/medication'
+import { useDisplay } from 'vuetify'
+import { useI18n } from 'vue-i18n'
+import { getCurrentUser } from 'vuefire'
+import CreateMedicationDialog from '~/components/molecules/medications/CreateMedicationDialog.vue'
+import { useMedicationsStore } from '~/store/medications'
+import { useCountryStore } from '~/store/country'
+import type { ToastType } from '~/composables/openToast'
+
+const { t } = useI18n()
+const { smAndDown } = useDisplay()
+const { $device, $open } = useNuxtApp()
+const medicationStore = useMedicationsStore()
+const { selectedCountry } = storeToRefs(useCountryStore())
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 
 const { medications } = defineProps<{
   medications: Medication[] | undefined
@@ -89,6 +105,23 @@ const sortOptions = [
 
 const toggleSortOrder = () => {
   sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+}
+
+const openAddMedicationDialog = async () => {
+  const user = await getCurrentUser()
+  if (!user?.uid) return
+  const toastType = await $open<ToastType>(CreateMedicationDialog, {
+    scrim: true,
+    isPersistent: true,
+    createMedication: async (med: Medication) => {
+      await medicationStore.createMedication(med)
+    },
+    userUid: user.uid,
+    email: user.email ?? '',
+    medications: medications ?? [],
+    selectedCountry: selectedCountry.value ?? 'OTHER',
+  })
+  if (toastType && toastType !== 'canceled') openToast(toastType, t(toastType))
 }
 
 const sortMedications = (meds: Medication[]) => {

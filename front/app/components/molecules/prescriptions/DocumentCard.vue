@@ -1,98 +1,163 @@
 <template>
-  <v-card variant="outlined" class="rounded-lg hover-card">
-    <div class="d-flex flex-column pa-3">
-      <div class="d-flex align-center mb-2">
+  <v-card
+    elevation="0"
+    rounded="xl"
+    class="mypills-card doc-card d-flex flex-column h-100 cursor-pointer"
+    @click="!isEditing && $emit('view', doc.fileUrl)"
+  >
+    <div class="d-flex flex-column pa-4 flex-grow-1">
+      <div class="d-flex align-start ga-3">
         <v-avatar
-          color="primary-lighten-5"
+          color="primary"
+          variant="tonal"
           rounded="lg"
-          size="48"
-          class="mr-3"
+          size="44"
+          class="flex-shrink-0"
         >
-          <v-icon icon="mdi-file-pdf-box" color="primary" size="32"/>
+          <v-icon icon="mdi-file-pdf-box" size="24" />
         </v-avatar>
 
-        <div class="overflow-hidden flex-grow-1">
+        <div class="flex-grow-1 min-w-0">
           <v-text-field
             v-if="isEditing"
             v-model="localName"
             density="compact"
             :loading="isLoading"
-            variant="plain"
+            variant="outlined"
             hide-details
+            autofocus
             class="text-subtitle-1 font-weight-bold"
             append-inner-icon="mdi-check"
+            @click.stop
             @keyup.enter="save"
+            @keyup.esc="cancelEdit"
             @click:append-inner="save"
           />
-          <div v-else class="text-subtitle-1 font-weight-bold text-truncate">{{ doc.name }}</div>
-          <div class="text-caption text-medium-emphasis">{{ formattedDate }}</div>
+          <div v-else class="text-subtitle-1 font-weight-bold doc-title">
+            {{ doc.name }}
+          </div>
+          <div class="text-caption text-medium-emphasis tabular-nums mt-1">
+            {{ formattedDate }}
+          </div>
         </div>
+      </div>
+
+      <div v-if="showFolderTag && doc.folderName" class="mt-3">
+        <v-chip
+          size="small"
+          color="primary"
+          variant="tonal"
+          rounded="pill"
+          class="font-weight-medium"
+        >
+          <v-icon start icon="mdi-folder-outline" size="14" />
+          {{ doc.folderName }}
+        </v-chip>
       </div>
     </div>
 
-    <v-divider/>
+    <v-divider class="border-opacity-50" />
 
-    <v-card-actions class="justify-end px-2 py-1">
+    <v-card-actions class="justify-space-between px-3 py-2">
       <v-btn
-        icon="mdi-share-variant-outline"
-        variant="text"
         color="primary"
+        variant="tonal"
         size="small"
-        @click="$emit('share', doc)"
-      />
-      <v-btn
-        icon="mdi-eye-outline"
-        variant="text"
-        color="primary"
-        size="small"
-        @click="$emit('view', doc.fileUrl)"
-      />
-      <v-btn
-        icon="mdi-pencil-outline"
-        variant="text"
-        color="grey-darken-1"
-        size="small"
-        @click="toggleEdit"
-      />
-      <v-btn
-        icon="mdi-delete-outline"
-        variant="text"
-        color="error"
-        size="small"
-        @click="$emit('delete', doc)"
-      />
+        rounded="lg"
+        height="36"
+        prepend-icon="mdi-eye-outline"
+        class="text-none font-weight-semibold px-3 doc-open-btn"
+        @click.stop="$emit('view', doc.fileUrl)"
+      >
+        {{ t('prescriptions.open') }}
+      </v-btn>
+
+      <v-menu location="bottom end">
+        <template #activator="{ props: menuProps }">
+          <v-btn
+            v-bind="menuProps"
+            icon="mdi-dots-vertical"
+            variant="text"
+            color="medium-emphasis"
+            size="small"
+            rounded="lg"
+            :aria-label="t('meds.actions')"
+            @click.stop
+          />
+        </template>
+
+        <v-list density="compact" rounded="lg">
+          <v-list-item
+            prepend-icon="mdi-share-variant-outline"
+            :title="t('prescriptions.share')"
+            @click="$emit('share', doc)"
+          />
+          <v-list-item
+            prepend-icon="mdi-pencil-outline"
+            :title="t('prescriptions.rename')"
+            @click="startEdit"
+          />
+          <v-divider class="my-1" />
+          <v-list-item
+            prepend-icon="mdi-delete-outline"
+            :title="t('meds.delete')"
+            base-color="error"
+            @click="$emit('delete', doc)"
+          />
+        </v-list>
+      </v-menu>
     </v-card-actions>
   </v-card>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ doc: any; formattedDate: string }>()
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+const props = defineProps<{
+  doc: any
+  formattedDate: string
+  showFolderTag?: boolean
+}>()
+
 const emit = defineEmits(['view', 'delete', 'rename', 'share'])
 
 const isEditing = ref(false)
 const isLoading = ref(false)
 const localName = ref(props.doc.name)
 
-const toggleEdit = () => {
-  isEditing.value = !isEditing.value
-  if (!isEditing.value) localName.value = props.doc.name
+const startEdit = () => {
+  localName.value = props.doc.name
+  isEditing.value = true
+}
+
+const cancelEdit = () => {
+  localName.value = props.doc.name
+  isEditing.value = false
 }
 
 const save = () => {
-  if (!localName.value || localName.value === props.doc.name) {
-    isEditing.value = false
+  if (!localName.value.trim() || localName.value === props.doc.name) {
+    cancelEdit()
     return
   }
 
   isLoading.value = true
-  emit('rename', props.doc, localName.value, () => {
+  emit('rename', props.doc, localName.value.trim(), () => {
     isLoading.value = false
     isEditing.value = false
   })
 }
 </script>
+
 <style scoped>
-:deep(.v-field__input) {
-  padding : 8px 0;
+.doc-title {
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.doc-open-btn {
+  letter-spacing: 0 !important;
 }
 </style>

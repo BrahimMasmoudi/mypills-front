@@ -1,17 +1,23 @@
 <template>
   <!-- Desktop Layout -->
   <v-dialog
-    v-if="$device.isDesktop"
+    v-if="!isMobileDialog"
     v-model="isActive"
-    :width="550"
+    :width="480"
     content-class="elevation-0"
     @keydown.esc="handleClose"
   >
-    <v-card class="rounded-xl pa-6" elevation="24">
+    <v-card class="mypills-card rounded-xl pa-6" elevation="8">
       <div class="d-flex flex-column align-center text-center">
         <!-- Icon -->
-        <v-avatar color="primary-lighten-5" size="80" class="mb-4">
-          <v-icon icon="mdi-share-variant" color="primary" size="48" />
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="64"
+          rounded="xl"
+          class="mb-4"
+        >
+          <v-icon icon="mdi-share-variant" size="32" />
         </v-avatar>
 
         <!-- Title -->
@@ -182,10 +188,13 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useDisplay } from 'vuetify'
 import { useDocumentsStore } from '~/store/documents'
 
 const { t } = useI18n()
+const { smAndDown } = useDisplay()
 const { $device } = useNuxtApp()
+const isMobileDialog = computed(() => smAndDown.value || $device.isMobile)
 const docStore = useDocumentsStore()
 
 const { close, doc } = defineProps<{

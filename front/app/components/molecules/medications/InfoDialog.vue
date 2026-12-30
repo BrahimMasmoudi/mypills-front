@@ -216,7 +216,6 @@ const getTranslatedForm = (count: number, form?: string) => {
 
 .v-btn {
   font-feature-settings: 'clig' off, 'liga' off;
-  font-family: Roboto, sans-serif;
   font-size: 1rem;
   font-style: normal;
   line-height: normal;

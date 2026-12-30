@@ -6,53 +6,60 @@
   <v-sheet
     v-else
     width="100%"
-    height="calc(100vh - 64px)"
-    class="d-flex flex-column align-start mb-2 overflow-hidden pa-4"
+    min-height="calc(100vh - 64px)"
+    color="transparent"
+    class="d-flex flex-column align-start pa-4 pa-sm-6 pb-24"
   >
 
     <div class="w-100 flex-shrink-0">
-      <v-sheet class="d-flex align-center justify-space-between mb-4">
-        <div>
-          <h1 class="text-h4 font-weight-bold text-primary mb-2">{{ t('reminders.title') }}</h1>
-          <p class="text-body-1 text-medium-emphasis">{{ t('reminders.subtitle') }}</p>
+      <div class="d-flex flex-column flex-sm-row align-sm-center justify-space-between ga-3 mb-5">
+        <div class="min-w-0">
+          <h1 class="text-h5 text-sm-h4 font-weight-bold text-primary mb-1">{{ t('reminders.title') }}</h1>
+          <p class="text-body-2 text-sm-body-1 text-medium-emphasis mb-0">{{ t('reminders.subtitle') }}</p>
         </div>
 
         <v-btn-toggle
-          v-if="!$device.isMobile"
+          v-if="!isMobileViewport"
           v-model="viewType"
           mandatory
           color="primary"
           variant="outlined"
           density="comfortable"
-          rounded="pill"
+          rounded="lg"
+          class="flex-shrink-0 bg-surface"
         >
-          <v-btn value="grid" icon="mdi-view-grid-outline"/>
-          <v-btn value="table" icon="mdi-view-list"/>
+          <v-btn value="grid" icon="mdi-view-grid-outline" aria-label="Grid view"/>
+          <v-btn value="table" icon="mdi-view-list" aria-label="Table view"/>
         </v-btn-toggle>
-      </v-sheet>
+      </div>
     </div>
 
     <v-sheet
       v-if="groupedReminders.length === 0"
-      class="w-100 flex-grow-1 d-flex flex-column align-center justify-center"
+      color="transparent"
+      class="w-100 flex-grow-1 d-flex flex-column align-center justify-center py-12"
     >
-      <v-icon
-        icon="mdi-calendar-blank"
-        size="64"
-        color="medium-emphasis"
+      <v-avatar
+        color="primary"
+        variant="tonal"
+        size="72"
+        rounded="xl"
         class="mb-4"
-      />
-      <p class="text-h6 text-medium-emphasis">{{ t('reminders.empty') }}</p>
+      >
+        <v-icon icon="mdi-calendar-blank" size="36" />
+      </v-avatar>
+      <p class="text-h6 font-weight-semibold text-medium-emphasis text-center">{{ t('reminders.empty') }}</p>
     </v-sheet>
 
-    <div v-else class="w-100 flex-grow-1 overflow-y-auto">
-      <v-row v-if="$device.isMobile || viewType === 'grid'" class="d-flex align-stretch justify-start mt-0 px-1">
+    <div v-else class="w-100 flex-grow-1">
+      <v-row v-if="isMobileViewport || viewType === 'grid'" class="d-flex align-stretch justify-start mt-0">
         <v-col
           v-for="reminder in groupedReminders"
           :key="reminder.sicknessName"
           cols="12"
           sm="6"
-          md="3"
+          lg="4"
+          xl="3"
         >
           <MoleculesReminderCard
             :item="reminder"
@@ -87,13 +94,16 @@ import type { ToastType } from '~/composables/openToast'
 import ValidationWithWarningDialog from '~/components/molecules/ValidationWithWarningDialog.vue'
 import ValidationPrimaryDialog from '~/components/molecules/ValidationPrimaryDialog.vue'
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 import { useReminderStore } from '~/store/reminder';
 import { useMedicationsStore } from '~/store/medications';
 import EditReminderDialog from '~/components/molecules/reminder/EditDialog.vue';
 import MoleculesReminderConfirmationDialog from '~/components/molecules/reminder/ConfirmationDialog.vue';
 
 const { t } = useI18n()
+const { smAndDown } = useDisplay()
 const { $open, $device } = useNuxtApp()
+const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 const reminderStore = useReminderStore()
 const medicationStore = useMedicationsStore()
 const { reminders, isLoading } = storeToRefs(reminderStore)

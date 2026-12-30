@@ -69,7 +69,9 @@
     "all": "All",
     "all_long": "All medications",
     "expired": "Expired",
+    "expiredLabel": "Expired",
     "expired_long": "Expired medications",
+    "removeExpired": "Remove expired",
     "valid": "Valid",
     "valid_long": "Valid medications",
     "no-result": "No medications found",
@@ -326,10 +328,18 @@
     "clear": "Clear Sort"
   },
   "prescriptions": {
-    "empty": "You dont have any prescriptions for the moment",
+    "empty": "You don't have any prescriptions for the moment",
     "noResults": "No documents match your search",
     "subtitle": "Manage and view your scanned medical notices and prescriptions.",
-    "search": "Search a document"
+    "search": "Search a document",
+    "allDocuments": "All documents",
+    "folders": "Folders",
+    "backToFolders": "Back to folders",
+    "open": "Open",
+    "renameFolder": "Rename folder",
+    "deleteFolder": "Delete folder",
+    "share": "Share",
+    "rename": "Rename"
   },
   "guideDialog": {
     "title": "Enable Urgent Alerts",

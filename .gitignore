@@ -73,3 +73,5 @@ node_modules/
 /.idea/
 front/firebase-export*
 front/mydir/
+.hillclimb/
+.agents/skills/ui-ux-pro-max/

@@ -1,5 +1,5 @@
 <template>
-  <v-sheet v-if="medications?.length ?? 0 > 0" width="100%">
+  <v-sheet v-if="medications?.length ?? 0 > 0" width="100%" color="transparent">
     <TransitionGroup
       tag="div"
       :name="suppressTransitions ? '' : 'pill-grid'"
@@ -130,20 +130,36 @@ onBeforeUnmount(() => {
 .pill-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 8px 4px;
+  gap: 10px;
+  padding: 8px 0 120px;
   align-items: stretch;
+}
+
+@media (min-width: 600px) {
+  .pill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
 @media (min-width: 960px) {
   .pill-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pill-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
+    gap: 16px;
   }
 }
 
 .pill-grid-item {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .pill-grid-enter-active,

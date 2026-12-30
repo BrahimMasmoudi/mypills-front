@@ -8,10 +8,16 @@
     width="450"
     content-class="elevation-0"
   >
-    <v-card class="rounded-xl pa-6" elevation="24">
+    <v-card class="mypills-card rounded-xl pa-6" elevation="8">
       <div class="d-flex flex-column align-center text-center mb-6">
-        <v-avatar color="blue-lighten-5" size="64" class="mb-4">
-          <v-icon icon="mdi-map-marker-radius" color="primary" size="36"/>
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="56"
+          rounded="xl"
+          class="mb-4"
+        >
+          <v-icon icon="mdi-map-marker-radius" size="30"/>
         </v-avatar>
         <v-card-title class="text-h5 font-weight-bold pt-0 pb-1">
           {{ t('countryDialog.title') }}

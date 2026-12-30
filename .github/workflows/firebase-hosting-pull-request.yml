@@ -14,7 +14,7 @@ concurrency:
       && 'firebase-staging-pipeline'
       || format('fork-{0}', github.ref)
     }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   checks: write

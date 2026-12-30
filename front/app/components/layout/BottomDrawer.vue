@@ -2,6 +2,8 @@
   <v-bottom-navigation
     grow
     color="primary"
+    bg-color="surface"
+    elevation="0"
     app
     class="bottom-nav"
   >
@@ -23,13 +25,9 @@
       <span>{{ t('nav.prescriptions') }}</span>
     </v-btn>
 
-    <!-- ✦ AI Advisor — hero tab -->
-    <v-btn v-if="userStore.isSuperUser" to="/advisor" class="nav-btn advisor-tab">
-      <span class="advisor-icon-bubble">
-        <v-icon size="16">mdi-robot-outline</v-icon>
-        <span class="pulse-dot" aria-hidden="true" />
-      </span>
-      <span class="advisor-tab-label">{{ t('medicationAdvisor.title') }}</span>
+    <v-btn v-if="userStore.isSuperUser" to="/advisor" class="nav-btn">
+      <v-icon>mdi-robot-outline</v-icon>
+      <span>{{ t('medicationAdvisor.title') }}</span>
     </v-btn>
 
   </v-bottom-navigation>
