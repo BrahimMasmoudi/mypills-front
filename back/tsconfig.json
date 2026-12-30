@@ -5,11 +5,13 @@
     "noUnusedLocals": true,
     "outDir": "lib",
     "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
     "resolveJsonModule": true,
     "strict": true,
     "target": "es2022",
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["jest", "node"]
   },
   "compileOnSave": true,
   "include": [
