@@ -4,6 +4,7 @@ updates:
     directory: "/front"
     schedule:
       interval: "weekly"
+      day: "monday"
     open-pull-requests-limit: 5
     groups:
       patch-updates:
@@ -21,6 +22,7 @@ updates:
     directory: "/back"
     schedule:
       interval: "weekly"
+      day: "tuesday"
     open-pull-requests-limit: 5
     groups:
       patch-updates:
@@ -38,6 +40,7 @@ updates:
     directory: "/e2e"
     schedule:
       interval: "weekly"
+      day: "wednesday"
     open-pull-requests-limit: 5
     groups:
       patch-updates:
@@ -55,6 +58,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "thursday"
     open-pull-requests-limit: 5
     groups:
       patch-updates:
