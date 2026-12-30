@@ -12,8 +12,7 @@ describe('Medication Barcode Lookup Fallback', () => {
             },
         }).as('getMedicationDetails')
 
-        cy.get('[data-cy="fab-button"] .v-fab__container > .v-btn', { timeout: 15000 }).should('be.visible').click()
-        cy.get('[data-cy="add-medication-button"]').click()
+        cy.get('[data-cy="add-medication-button"]', { timeout: 15000 }).should('be.visible').click()
 
         cy.window().then((win) => {
             (win as unknown as { __E2E_BARCODE__?: string }).__E2E_BARCODE__ = '010340093595583817281231'
