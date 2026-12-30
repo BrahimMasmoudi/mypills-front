@@ -23,6 +23,7 @@
 
         <div v-if="userStore.user" class="d-flex align-center ga-2">
           <v-btn
+            v-if="route.path !== '/medications'"
             :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
             variant="tonal"
             color="primary"
@@ -41,7 +42,21 @@
 
     <LayoutBottomDrawer v-if="isMobileViewport"/>
 
+    <v-fab
+      v-if="userStore.user && route.path === '/medications'"
+      color="primary"
+      size="large"
+      app
+      :data-cy="isMobileViewport ? 'assistant-fab-mobile' : 'assistant-fab'"
+      :aria-label="t('assistant.title')"
+      :icon="isAssistantOpen ? 'mdi-close' : 'mdi-chat-processing-outline'"
+      location="bottom end"
+      class="mr-4 mb-4 main-fab"
+      @click="isAssistantOpen = !isAssistantOpen"
+    />
+
     <v-speed-dial
+      v-else
       v-model="isDialOpen"
       location="bottom end"
       transition="slide-y-reverse-transition"
@@ -141,6 +156,7 @@ import CreateMedicationDialog from '~/components/molecules/medications/CreateMed
 import AssistantChat from '~/components/molecules/assistant/AssistantChat.vue';
 import { useDisplay } from 'vuetify';
 
+const route = useRoute()
 const isAssistantOpen = ref(false)
 const { smAndDown } = useDisplay()
 

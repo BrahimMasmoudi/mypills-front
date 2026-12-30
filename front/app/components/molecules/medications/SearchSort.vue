@@ -43,6 +43,19 @@
             <v-btn value="grid" icon="mdi-view-grid-outline" />
             <v-btn value="table" icon="mdi-view-list" />
           </v-btn-toggle>
+
+          <v-btn
+            color="primary"
+            variant="flat"
+            rounded="pill"
+            height="44"
+            prepend-icon="mdi-plus"
+            class="ml-4 text-none font-weight-semibold px-5 add-med-btn"
+            data-cy="add-medication-button"
+            @click="$emit('addMedication')"
+          >
+            {{ t('actions.addMedication') }}
+          </v-btn>
           
         </div>
       </v-sheet>
@@ -76,6 +89,16 @@
           color="primary"
           class="ml-2"
           @toggle="$emit('toggleSortOrder')"
+        />
+
+        <v-btn
+          icon="mdi-plus"
+          variant="flat"
+          color="primary"
+          class="ml-2"
+          data-cy="add-medication-button"
+          :aria-label="t('actions.addMedication')"
+          @click="$emit('addMedication')"
         />
       </div>
       
@@ -113,6 +136,7 @@ const emit = defineEmits<{
   'update:sortBy': [value: string | null]
   'update:viewType': [value: 'grid' | 'table']
   'toggleSortOrder': []
+  'addMedication': []
 }>()
 
 const sortSheetOpen = ref(false)
@@ -166,5 +190,8 @@ const currentSortIcon = computed(() => {
 .view-toggle:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(var(--v-theme-primary), 0.35) !important;
+}
+.add-med-btn {
+  letter-spacing: 0 !important;
 }
 </style>

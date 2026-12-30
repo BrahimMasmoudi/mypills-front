@@ -26,6 +26,7 @@
           :sort-options="sortOptions"
           :is-mobile="isMobileViewport"
           @toggle-sort-order="toggleSortOrder"
+          @add-medication="openAddMedicationDialog"
         />
       </div>
 
@@ -50,9 +51,10 @@
 <script setup lang="ts">
 import type { Medication } from '~/types/medication'
 import { useDisplay } from 'vuetify'
+import CreateMedicationDialog from '~/components/molecules/medications/CreateMedicationDialog.vue'
 
 const { smAndDown } = useDisplay()
-const { $device } = useNuxtApp()
+const { $device, $open } = useNuxtApp()
 const isMobileViewport = computed(() => smAndDown.value || $device.isMobile)
 
 const { medications } = defineProps<{
@@ -95,6 +97,13 @@ const sortOptions = [
 
 const toggleSortOrder = () => {
   sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+}
+
+const openAddMedicationDialog = async () => {
+  await $open(CreateMedicationDialog, {
+    scrim: true,
+    isPersistent: false,
+  })
 }
 
 const sortMedications = (meds: Medication[]) => {
