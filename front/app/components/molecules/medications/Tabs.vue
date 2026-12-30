@@ -1,18 +1,18 @@
 <template>
   <div class="d-flex flex-column h-100">
-    <v-sheet color="transparent" class="w-100 flex-shrink-0" min-height="56">
+    <v-sheet color="transparent" class="w-100 flex-shrink-0" min-height="50">
       <v-tabs
         v-model="modelValue"
         align-tabs="start"
-        show-arrows
-        class="mt-2 w-100"
+        :grow="isMobileViewport"
+        class="mt-1 mt-sm-2 w-100"
         hide-slider
-        height="44"
+        height="40"
         :selected-class="modelValue === 'valid' ? 'bg-green-lighten' : (modelValue === 'expired' ? 'bg-error' : 'bg-primary')"
       >
         <v-tab
           value="all"
-          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill px-2 px-sm-4"
           :class="modelValue === 'all' ? 'bg-primary-lighten text-primary' : 'text-medium-emphasis'"
           color="primary"
           variant="text"
@@ -30,7 +30,7 @@
 
         <v-tab
           value="valid"
-          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill px-2 px-sm-4"
           :class="modelValue === 'valid' ? 'bg-green-lighten text-green' : 'text-medium-emphasis'"
           color="green"
           variant="text"
@@ -48,7 +48,7 @@
 
         <v-tab
           value="expired"
-          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill"
+          class="text-capitalize font-weight-bold text-body-2 text-sm-subtitle-1 rounded-pill px-2 px-sm-4"
           :class="[
             modelValue === 'expired' ? 'bg-error-lighten text-error' : (expiredMedication.length > 0 ? 'text-error' : 'text-medium-emphasis')
           ]"

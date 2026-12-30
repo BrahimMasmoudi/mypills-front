@@ -69,6 +69,7 @@
     "all": "All",
     "all_long": "All medications",
     "expired": "Expired",
+    "expiredLabel": "Expired",
     "expired_long": "Expired medications",
     "valid": "Valid",
     "valid_long": "Valid medications",
