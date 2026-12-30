@@ -8,11 +8,11 @@
     "cy:run:local": "CYPRESS_BASE_URL=http://localhost:5000 cypress run --browser chrome"
   },
   "devDependencies": {
-    "cypress": "16.6.0",
+    "cypress": "16.7.0",
     "cypress-firebase": "4.6.0",
     "firebase-admin": "^14.6.0",
     "firebase-tools": "^15.39.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "firebase": "13.5.1"
